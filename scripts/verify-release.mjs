@@ -12,9 +12,9 @@ const check = (condition, message) => { if (!condition) failures.push(message); 
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 const exists = relative => fs.existsSync(path.join(root, relative));
 const entryFiles = ['index.html', 'work.html', 'about.html'];
-const dataFiles = ['work-data.js', 'background-data.js', 'choices.js', 'personal-touches.js', 'bts-content.js', 'image-dimensions.js', 'brands.js', 'captions.js', 'lines-data.js'];
-const stylesheetFiles = ['site.css', 'fonts.css', 'opening.css', 'collection.css', 'brands.css', 'localisation.css', 'lines.css'];
-const runtimeFiles = [...entryFiles, ...dataFiles, ...stylesheetFiles, 'site.js', 'hero-deck.js', 'legacy-route.js', 'favicon.svg', 'robots.txt', 'sitemap.xml'];
+const dataFiles = ['work-data.js', 'background-data.js', 'choices.js', 'personal-touches.js', 'bts-content.js', 'image-dimensions.js', 'brands.js', 'captions.js', 'lines-data.js', 'edition.js', 'details.js'];
+const stylesheetFiles = ['site.css', 'fonts.css', 'opening.css', 'collection.css', 'brands.css', 'localisation.css', 'lines.css', 'edition.css'];
+const runtimeFiles = [...entryFiles, ...dataFiles, ...stylesheetFiles, 'studio.js', 'panorama.js', 'site.js', 'hero-deck.js', 'legacy-route.js', 'favicon.svg', 'robots.txt', 'sitemap.xml'];
 const allFiles = [];
 
 function inventory(directory = '') {
@@ -78,7 +78,7 @@ const context = {
     createHeroDeck: () => ({ sync() {}, setMotionPaused() {} }),
   },
   document: { querySelector: node, querySelectorAll: () => [], addEventListener() {}, hidden: false },
-  location: { hash: '' }, IntersectionObserver: class { observe() {} }, console,
+  AbortController, location: { hash: '' }, IntersectionObserver: class { observe() {} }, console,
 };
 vm.createContext(context);
 for (const relative of dataFiles) vm.runInContext(read(relative), context, { filename: relative });
@@ -171,6 +171,22 @@ function auditHtml(html, owner) {
   check(!/(?:undefined|\[object Object\])/.test(html), `Missing data rendered into HTML: ${owner}`);
 }
 for (const relative of entryFiles) auditHtml(read(relative), relative);
+for (const {slug} of projects) {
+  const relative = 'work/' + slug + '.html';
+  const image = 'media/share/' + slug + '.jpg';
+  reference(relative,'index.html');
+  reference(image,'index.html');
+  if (!exists(relative)) continue;
+  const page = read(relative);
+  const base = 'https://ziad-sheh.github.io/portfolio/';
+  auditHtml(page, relative);
+  check(page.includes(`<meta property="og:url" content="${base + relative}">`), 'Incorrect project URL: '+slug);
+  check(page.includes(`<meta property="og:image" content="${base + image}">`), 'Incorrect project card: '+slug);
+  check(page.includes(`location.replace('../index.html#project=${slug}')`), 'Missing project redirect: '+slug);
+  const edit = context.window.EDITION[slug];
+  check(page.includes(context.window.portfolioEscapeHtml(edit.lead).replaceAll('&#39;',"'")), 'Stale project description: '+slug);
+}
+for (const name of ['brother.jpg','velar-vr.mp4','velar-vr-2.mp4']) reference('media/details/' + name, 'index.html');
 for (const relative of stylesheetFiles) {
   if (!exists(relative)) continue;
   for (const match of read(relative).matchAll(/url\(\s*['"]?([^'"\s)]+)['"]?\s*\)/g)) reference(match[1], relative);
@@ -194,7 +210,9 @@ try {
   check((gridHtml.match(/data-campaign=/g) || []).length === homepageProjects.length, 'Rendered homepage must contain only top-level campaigns and collections');
   for (const project of projects.filter(project => project.parent)) check(!gridHtml.includes(project.slug), `Child campaign leaked onto homepage: ${project.slug}`);
   auditHtml(gridHtml, 'index.html');
-  auditHtml(node('#moment-collection').innerHTML, 'index.html');
+  auditHtml(node('#listening-room').innerHTML, 'index.html');
+  auditHtml(context.window.portfolioDetails.focusImage, 'index.html');
+  check((gridHtml.match(/class="film-break"/g) || []).length === 3, 'Missing in-wall moments');
   check(context.window.PORTFOLIO_LINES.every(item => projects.some(project => project.slug === item.slug)), 'A decoded line points to a missing campaign');
   auditHtml(context.releaseAudit.backgroundNotes(), 'index.html');
   for (const project of projects) {
@@ -202,6 +220,14 @@ try {
       const choice = choices.find(item => item.slug === project.slug);
       const html = context.releaseAudit.caseMarkup(project, choice);
       auditHtml(html, 'index.html');
+      const edit = context.window.EDITION[project.slug];
+      check(edit && html.includes(context.window.portfolioEscapeHtml(edit.part)), 'Missing first-person credit: '+project.slug);
+      check(html.includes(context.window.portfolioEscapeHtml(project.role)), 'Exact role missing: '+project.slug);
+      for (const section of project.sections.filter(s=>s.type==='copy'||s.type==='campaign')) {
+        if (section.label === 'My role') continue;
+        const story = edit.story[section.type==='campaign'?'campaign':section.label];
+        check(story?.every(p=>html.includes(context.window.portfolioEscapeHtml(p))), 'Missing story: '+project.slug+'/'+section.label);
+      }
       const decodedLine = context.window.PORTFOLIO_LINES.find(item => item.slug === project.slug);
       check(!decodedLine || html.includes('class="case-section case-copy case-line"'), `Decoded line missing from its case: ${project.slug}`);
       if (project.layout === 'collection') {

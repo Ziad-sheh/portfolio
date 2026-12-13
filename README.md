@@ -2,12 +2,19 @@
 
 Live site: https://ziad-sheh.github.io/portfolio/
 
-A static portfolio for Ziad Shehade, creative director and copywriter. The homepage shows the 17 existing campaigns and one Across markets card as a studio wall: taped prints in mixed sizes, each with a handwritten sticky note carrying its title, description and role. That collection opens a compact overview with separate cards for iPhone 18 Pro and Health; each campaign has its own story, language versions and supporting films. Project stories, role statements and public references come from `work-data.js`; original campaign films and artwork retain their published language. Site copy is English.
+The opening lets visitors change focus in The Favourite Son, hear one exchange from Health in English and Arabic, then explore a wall of 17 campaigns and the Across markets collection. That collection opens two further pages for iPhone 18 Pro and Health. The three Off the brief studies are new personal concepts for editorial review. They are separate from the client work.
+
+## Local review
+
+On macOS, double-click `scripts/Preview.command` in Finder. It checks the local server, starts one if needed and opens the matching checkout. With Node installed you can also run `node scripts/preview.mjs` and open `http://127.0.0.1:4174/portfolio/`. An optional port argument selects a different port. The server listens only on this computer and supports seeking inside video files. Opening `index.html` directly provides a fallback with a simpler panoramic player. Browser restrictions may block local captions.
 
 ## Editing
 
 - `index.html`: opening, navigation, portrait, About and contact.
-- `work-data.js`: canonical campaign titles, roles, stories, credits, films and public sources.
+- `work-data.js` retains the approved campaign data, role statements, films, credits and sources. `edition.js` contains the shorter introductions, first-person copy, stories and notes displayed to visitors.
+- `details.js` and `panorama.js` control the campaign interactions. `bash scripts/prepare-details.sh` rebuilds the short clips, stills and panoramic films with FFmpeg from the source campaign films. The [v360 filter](https://ffmpeg.org/ffmpeg-filters.html#v360) unwraps the equi-angular cubemaps before browser playback.
+- `studio.js` contains the personal studies. `edition.css` styles the opening, work, campaign interactions and studies.
+- `node scripts/share-pages.cjs` regenerates the twenty project entry pages and image cards from the current campaign data, edition, covers and `scripts/project-card.html`. Run it after editing the intros, roles in the prose, notes, titles or covers. The generator and browser checks need Playwright available to Node and Google Chrome installed.
 - `choices.js`: project cover images, preview clips and featured case films. Projects with a `parent` appear inside their collection, not on the homepage.
 - `personal-touches.js`: project arrangements, handwritten notes and selected film moments.
 - `lines-data.js` / `lines.css`: “The line” inside the Snaptacular and iPhone 16 Pro gaming cases — the Arabic outdoor line set large (Alexandria, self-hosted Arabic subset, right to left) with its English line or literal meaning.
@@ -29,9 +36,9 @@ Campaign players open with the first entry in their `variants` array; iPhone 18 
 
 ## Checks
 
-Run `node scripts/verify-release.mjs` and `node scripts/verify-hero-touch.mjs` before publishing. The touch regression checks model implicit capture and descendant event bubbling; a narrow viewport alone does not test touch input. For browser checks at the correct deployment base path, serve the parent directory of a checkout named `portfolio`, then open `/portfolio/`. Check a photo shuffle by button, keyboard and drag; a short drag should settle back, vertical gestures should not open a campaign, and Pause motion should settle an interrupted shuffle. Only the front card should play video or receive keyboard focus. Verify a fresh homepage load, an old `work.html?project=<slug>` URL, About, video playback, photo navigation and phone layouts. In Across markets, check the two-card overview, each separate campaign, browser Back/Forward, keyboard entry, Escape and direct child links. Within the campaigns, test every language button, English caption restoration, single-film playback, the official-source fallback and the In Arabic cross-link.
+Run `node scripts/verify-release.mjs` and `node scripts/verify-hero-touch.mjs` before publishing. The touch regression checks model implicit capture and descendant event bubbling; a narrow viewport alone does not test touch input. With the preview running, use `node scripts/verify-browser.cjs` to test touch, reduced motion, film controls, direct links and all 20 cases in Chrome. Use the same optional port argument as the preview server. Check a photo shuffle by button, keyboard and drag; a short drag should settle back, vertical gestures should not open a campaign, and Pause motion should settle an interrupted shuffle. Only the front card should play video or receive keyboard focus. Verify a fresh homepage load, an old `work.html?project=<slug>` URL, About, video playback, photo navigation and phone layouts. In Across markets, check the two-card overview, each separate campaign, browser Back/Forward, keyboard entry, Escape and direct child links. Within the campaigns, test every language button, English caption restoration, single-film playback, the official-source fallback and the In Arabic cross-link.
 
-Case links use `index.html#project=<slug>`. Old `work.html?project=<slug>`, `about.html` and homepage campaign anchors remain supported. Local preview/review controls are not shipped.
+Copy project link uses `work/<slug>.html` on the current host. Each entry supplies its own social metadata and sends the browser to `index.html#project=<slug>`. Local preview links stay on the preview host. Verify public social previews after deployment. Old `work.html?project=<slug>`, `about.html` and homepage campaign anchors remain supported. Local preview/review controls are not shipped.
 
 ## Publishing
 

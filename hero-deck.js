@@ -11,7 +11,17 @@ window.createHeroDeck = function ({stack, moments, projects, open, play, pause, 
   ];
   deck.innerHTML = moments.map((choice, index) => {
     const project = projects.get(choice.slug);
-    return `<figure class="moment-frame" data-slot="${index}"${index ? ' inert aria-hidden="true"' : ''}><button type="button" class="moment-image" aria-label="Open ${escape(project.title)}"${index ? ' tabindex="-1"' : ''}><img src="${choice.image}" alt="${escape(choice.alt)}" draggable="false"${index ? '' : ' fetchpriority="high"'}><video src="${choice.clip}" muted playsinline loop preload="none" aria-hidden="true"></video></button><figcaption>${brandMarkup ? brandMarkup(project.client) : escape(project.client)}<span class="moment-title">${escape(project.title)}</span></figcaption></figure>`;
+    const focus = choice.slug === 'apple-relax-saudi';
+    const media = focus ? window.portfolioDetails.focusImage :
+      `<img src="${choice.image}" alt="${escape(choice.alt)}" draggable="false"><video src="${choice.clip}" muted playsinline loop preload="none" aria-hidden="true"></video>`;
+    const note = focus ? window.portfolioDetails.intro : window.EDITION?.[choice.slug]?.note || project.title;
+    const title = focus ? 'The Favourite Son' : project.title;
+    return `<figure class="moment-frame" data-slot="${index}"${index ? ' inert aria-hidden="true"' : ''}>
+      <button type="button" class="moment-image${focus ? ' focus-shot' : ''}" aria-label="${focus ? 'Tap his brother to change focus' : 'Open '+escape(project.title)}"${index ? ' tabindex="-1"' : ''}>${media}</button>
+      <figcaption><span class="hand focus-note" aria-live="polite">${escape(note)}</span>
+        <button type="button" class="deck-link">${brandMarkup ? brandMarkup(project.client) : escape(project.client)}<span class="moment-title">${escape(title)} ↗</span></button>
+        ${focus ? '<button type="button" id="full-film">▶ &nbsp;Full film · 30s</button>' : ''}
+      </figcaption></figure>`;
   }).join('');
   const cards = [...deck.querySelectorAll('.moment-frame')];
   let order = cards.map((_, index) => index);
@@ -23,6 +33,10 @@ window.createHeroDeck = function ({stack, moments, projects, open, play, pause, 
   function syncMedia() {
     cards.forEach((card, index) => {
       const video = card.querySelector('video');
+      if (moments[index].slug === 'apple-relax-saudi') {
+        if (busy || index !== order[0] || !canPlay()) video.pause();
+        return;
+      }
       if (index === order[0] && !busy && canPlay()) play(video);
       else pause(video);
     });
@@ -134,6 +148,7 @@ window.createHeroDeck = function ({stack, moments, projects, open, play, pause, 
 
   cards.forEach((card, index) => {
     const button = card.querySelector('button');
+    card.querySelector('.deck-link')?.addEventListener('click', event => open(moments[index].slug, event.currentTarget));
     button.addEventListener('pointerdown', event => {
       if (busy || index !== order[0] || !event.isPrimary || event.button !== 0) return;
       suppressPointerClick = false;
@@ -164,7 +179,9 @@ window.createHeroDeck = function ({stack, moments, projects, open, play, pause, 
     });
     button.addEventListener('click', event => {
       if (event.detail > 0 && suppressPointerClick) { suppressPointerClick = false; event.preventDefault(); return; }
-      if (!busy && !gesture?.horizontal && index === order[0]) open(moments[index].slug, button);
+      if (busy || gesture?.horizontal || index !== order[0]) return;
+      if (moments[index].slug === 'apple-relax-saudi') window.portfolioDetails.switchFocus(card, canAnimate());
+      else open(moments[index].slug, button);
     });
   });
   nextButton.addEventListener('click', () => shuffle());

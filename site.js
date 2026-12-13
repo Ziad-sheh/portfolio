@@ -15,6 +15,10 @@ const caseDialog = document.querySelector('#case-dialog');
 const reviewDialog = document.querySelector('#review-dialog');
 const contactDialog = document.querySelector('#contact-dialog');
 const escapeHtml = window.portfolioEscapeHtml;
+const edition = window.EDITION;
+const details = window.portfolioDetails;
+const screening = document.querySelector('#screening');
+let caseLifetime;
 const siteTitle = document.title;
 let motionPaused = reducedMotion.matches;
 let heroVisible = true;
@@ -39,7 +43,7 @@ function syncMotionButton() {
 const previewWanted = new WeakMap();
 
 async function playPreview(video) {
-  if (!video || motionPaused || document.hidden || caseDialog.open || reviewDialog.open || contactDialog.open) return;
+  if (!video || motionPaused || document.hidden || caseDialog.open || reviewDialog.open || contactDialog.open || screening.open) return;
   previewWanted.set(video, true);
   try {
     await video.play();
@@ -53,7 +57,7 @@ function pausePreview(video) { previewWanted.set(video, false); video.pause(); v
 const heroDeck = window.createHeroDeck({
   stack: document.querySelector('.moment-stack'), moments, projects, brandMarkup: window.portfolioBrandMarkup,
   open: openCase, play: playPreview, pause: pausePreview,
-  canPlay: () => heroVisible && !motionPaused && !document.hidden && !caseDialog.open && !reviewDialog.open && !contactDialog.open,
+  canPlay: () => heroVisible && !motionPaused && !document.hidden && !caseDialog.open && !reviewDialog.open && !contactDialog.open && !screening.open,
   canAnimate: () => motionAllowed() && !document.hidden,
 });
 function syncHero() { heroDeck.sync(); }
@@ -84,6 +88,28 @@ const WALL = {
   fix: ['pin', 'tape', '', 'tape', 'pin', '', 'pin', '', 'tape', 'pin', '', 'tape', '', 'pin', 'tape', '', 'pin', 'tape'],
 };
 
+// The little film and its neighbouring stills are from the same project.
+function strip(index) {
+  const moment = window.FILM_MOMENTS[index];
+  const project = projects.get(moment.slug);
+  const frames = [
+    ['media/relax-ksa-bts.jpg','media/relax-bts.jpg'],
+    ['media/details/airport.jpg','media/details/engineer.jpg'],
+    ['media/grid/lvqr-stayhome.jpg','media/lvqr-stayhome.jpg']
+  ][index];
+  return `<aside class="film-break" aria-label="A detail from ${escapeHtml(project.title)}">
+    <div class="strip-label"><span class="hand">${escapeHtml(moment.caption)}</span>
+      <button type="button" class="moment-case" data-project="${moment.slug}">${escapeHtml(project.title)} ↗</button>
+    </div>
+    <div class="contact-strip">
+      <img src="${frames[0]}" alt="" loading="lazy">
+      <button class="moment-play" type="button" aria-label="Play six seconds of ${escapeHtml(project.title)}" aria-pressed="false">
+        <img src="${moment.image}" alt="${escapeHtml(moment.alt)}" loading="lazy">
+        <video src="${moment.clip}" preload="none" playsinline aria-hidden="true"></video><span class="play-badge">▶</span>
+      </button><img src="${frames[1]}" alt="" loading="lazy">
+    </div></aside>`;
+}
+
 function renderGrid() {
   document.querySelectorAll('.project-cover video').forEach(pausePreview);
   grid.innerHTML = `<div class="wall-grid">${choices.map((choice, index) => {
@@ -91,8 +117,21 @@ function renderGrid() {
     const at = key => WALL[key][index % WALL[key].length];
     const image = choice.gridImage || choice.image;
     const clip = choice.gridClip || choice.clip;
+    const after = {2:0,5:1,7:2}[index];
     const style = `--span:${at('span')};--tablet-span:${at('span') >= 7 ? 6 : 3};--turn:${at('turn')}deg;--drop:${at('drop')}px;--overlap:${at('overlap')}px;--nudge:${at('nudge')}px;--tilt:${at('tilt')}deg;--sticky-width:${at('width')}%`;
-    return `<article class="project-card wall-card${at('span') >= 6 ? ' is-big' : ''}" data-campaign="${choice.slug}" style="${style}"><figure class="wall-print"><button type="button" class="project-cover" data-project="${choice.slug}" aria-label="Open ${escapeHtml(project.title)}" style="--cover-position:${choice.gridPosition || choice.position};--cover-scale:${choice.gridScale || 1};--cover-origin:${choice.gridOrigin || '50% 50%'}"><img src="${image}" alt="${escapeHtml(choice.gridAlt || choice.alt)}" ${imageSize(image)} loading="lazy">${clip ? `<video data-preview src="${clip}" poster="${image}" loop muted playsinline preload="none" aria-hidden="true"></video>` : ''}<span class="open-hint">Take a look ↗</span></button></figure><div class="sticky sticky-${at('side')} paper-${at('paper')}${at('fix') ? ` fix-${at('fix')}` : ''}"><span class="client">${window.portfolioBrandMarkup(project.client)}</span><h3><button type="button" data-project="${choice.slug}">${escapeHtml(project.title)}</button></h3><p class="sticky-deck">${escapeHtml(project.deck)}</p><p class="sticky-role">my role · ${escapeHtml(project.role)}</p></div></article>`;
+    return `<article class="project-card wall-card${at('span') >= 6 ? ' is-big' : ''}" data-campaign="${choice.slug}" style="${style}">
+      <figure class="wall-print">
+        <button type="button" class="project-cover" data-project="${choice.slug}" aria-label="Open ${escapeHtml(project.title)}" style="--cover-position:${choice.gridPosition || choice.position};--cover-scale:${choice.gridScale || 1};--cover-origin:${choice.gridOrigin || '50% 50%'}">
+          <img src="${image}" alt="${escapeHtml(choice.gridAlt || choice.alt)}" ${imageSize(image)} loading="lazy">
+          ${clip ? `<video data-preview src="${clip}" loop muted playsinline preload="none" aria-hidden="true"></video>` : ''}
+          <span class="open-hint">Take a look ↗</span>
+        </button>
+        <figcaption><span class="client">${window.portfolioBrandMarkup(project.client)}</span>
+          <div><h3><button type="button" data-project="${choice.slug}">${escapeHtml(project.title)}</button></h3>
+          <p class="print-role">${escapeHtml(project.role)}</p></div></figcaption>
+      </figure>
+      <p class="sticky sticky-${at('side')} paper-${at('paper')}${at('fix') ? ` fix-${at('fix')}` : ''}">${escapeHtml(edition[project.slug].note)}</p>
+    </article>${after === undefined ? '' : strip(after)}`;
   }).join('')}</div>`;
   grid.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click', () => openCase(button.dataset.project, button)));
   grid.querySelectorAll('.project-cover').forEach(button => {
@@ -112,25 +151,44 @@ document.querySelector('#surprise-project').addEventListener('click', event => {
   openCase(surprisePool.splice(pick, 1)[0], event.currentTarget);
 });
 
-const momentCollection = document.querySelector('#moment-collection');
-momentCollection.innerHTML = window.FILM_MOMENTS.map(moment => {
-  const project = projects.get(moment.slug);
-  return `<figure class="little-frame"><button type="button" class="moment-play" aria-pressed="false" aria-label="Play the moment from ${escapeHtml(project.title)}"><img src="${moment.image}" alt="${escapeHtml(moment.alt)}" ${imageSize(moment.image)} loading="lazy"><video src="${moment.clip}" playsinline preload="none" aria-hidden="true"></video><span class="play-badge" aria-hidden="true">▶</span></button><figcaption><span class="hand">${escapeHtml(moment.caption)}</span><button type="button" class="moment-case" data-project="${moment.slug}">${escapeHtml(project.title)} ↗</button></figcaption></figure>`;
-}).join('');
-momentCollection.querySelectorAll('.moment-case').forEach(button => button.addEventListener('click', () => openCase(button.dataset.project, button)));
-momentCollection.querySelectorAll('.moment-play').forEach(button => {
-  const frame = button.closest('.little-frame');
-  const video = button.querySelector('video');
-  const stop = () => { video.pause(); frame.classList.remove('is-playing'); button.setAttribute('aria-pressed', 'false'); };
-  video.addEventListener('ended', stop);
-  button.addEventListener('click', () => {
-    if (frame.classList.contains('is-playing')) return stop();
-    momentCollection.querySelectorAll('.little-frame.is-playing .moment-play').forEach(other => other.click());
-    video.currentTime = 0;
-    frame.classList.add('is-playing');
-    button.setAttribute('aria-pressed', 'true');
-    video.play().catch(stop);
+function startListeningRoom() {
+  const room = document.querySelector('#listening-room');
+  room.innerHTML = details.coffee(true);
+  details.bindCoffee(room,openCase);
+  const film = screening.querySelector('video');
+  const watch = document.querySelector('#full-film');
+  watch.addEventListener('click', () => {
+    document.querySelectorAll('video').forEach(pausePreview);
+    screening.showModal();
+    film.currentTime = 0;
+    film.play().catch(() => {}); // Native controls remain available.
   });
+  screening.querySelector('[data-dismiss]').addEventListener('click',()=>screening.close());
+  screening.addEventListener('close',()=>{film.pause(); syncHero();});
+  screening.querySelector('[data-screen-case]').addEventListener('click',()=>{
+    screening.close();
+    openCase('apple-relax-saudi',watch);
+  });
+}
+
+// Keep audition clips, motion previews and full films from talking over each other.
+document.addEventListener('play',event=>{
+  const active = event.target;
+  if (active.tagName !== 'VIDEO') return;
+  document.querySelectorAll('video').forEach(other=>{
+    if (other !== active && !other.paused && (!active.muted || other.muted)) pausePreview(other);
+  });
+},true);
+
+grid.addEventListener('click', event => {
+  const button = event.target.closest('.moment-play');
+  if (!button) return;
+  const v = button.querySelector('video');
+  if (!v.paused) return v.pause();
+  v.currentTime = 0;
+  const mark = () => button.setAttribute('aria-pressed',String(!v.paused));
+  v.onpause = v.onplay = mark;
+  v.play().catch(mark);
 });
 
 function resourceLink(href, label) {
@@ -175,6 +233,8 @@ function bindCampaignFilms(project) {
     player.querySelectorAll('[data-film-version]').forEach(button => button.addEventListener('click', () => {
       if (button.getAttribute('aria-pressed') === 'true') return;
       const film = section.variants[Number(button.dataset.filmVersion)];
+      const time = video.currentTime;
+      const resume = !video.paused && !video.ended;
       video.pause();
       player.querySelectorAll('[data-film-version]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
       error.hidden = true;
@@ -183,7 +243,14 @@ function bindCampaignFilms(project) {
       video.poster = film.poster;
       video.src = film.src;
       video.setAttribute('aria-label', `${section.title} · ${film.language}`);
+      video.onloadedmetadata = () => {
+        if (time && time < video.duration) video.currentTime = time;
+      };
+      // A paused player with preload=none can otherwise lose the position
+      // on a second language change before playback resumes.
+      if (time > 0) video.preload = 'metadata';
       video.load();
+      if (resume) video.play().catch(()=>{});
       player.querySelector('[data-current-market]').textContent = `${film.market} · ${film.treatment}`;
     }));
   }
@@ -196,7 +263,7 @@ function renderSection(section) {
   if (section.type === 'collection') return `<section class="case-section campaign-collection" aria-label="${escapeHtml(label)}"><div class="campaign-card-grid">${section.items.map(slug => {
     const project = projects.get(slug);
     const choice = allChoices.find(choice => choice.slug === slug);
-    return `<article class="project-card" data-collection-project="${slug}"><figure class="cover-mount"><button type="button" class="project-cover" data-child-project="${slug}" aria-label="Open ${escapeHtml(project.title)}"><img src="${choice.image}" alt="${escapeHtml(choice.alt)}" ${imageSize(choice.image)}><span class="open-hint">Take a look ↗</span></button><figcaption class="project-annotation hand">${escapeHtml(touches[slug].note)}</figcaption></figure><div class="project-info"><h3><button type="button" data-child-project="${slug}">${escapeHtml(project.title)}</button></h3></div><p class="project-description">${escapeHtml(project.deck)}</p></article>`;
+    return `<article class="project-card" data-collection-project="${slug}"><figure class="cover-mount"><button type="button" class="project-cover" data-child-project="${slug}" aria-label="Open ${escapeHtml(project.title)}"><img src="${choice.image}" alt="${escapeHtml(choice.alt)}" ${imageSize(choice.image)}><span class="open-hint">Take a look ↗</span></button><figcaption class="project-annotation hand">${escapeHtml(touches[slug].note)}</figcaption></figure><div class="project-info"><h3><button type="button" data-child-project="${slug}">${escapeHtml(project.title)}</button></h3></div><p class="project-description">${escapeHtml(edition[slug].lead)}</p></article>`;
   }).join('')}</div></section>`;
   if (section.type === 'campaign') return campaignMarkup(section);
   if (section.type === 'social') return `<section class="case-section case-social">${heading}<p>${escapeHtml(section.intro)}</p><div class="social-films">${section.items.map(film => `<figure><video src="${escapeHtml(film.src)}" poster="${escapeHtml(film.poster)}" controls playsinline preload="none" style="aspect-ratio:${escapeHtml(film.aspect)}" aria-label="Health social film · ${escapeHtml(film.title)}"></video><figcaption>${escapeHtml(film.title)}<span>${escapeHtml(film.caption)}</span></figcaption></figure>`).join('')}</div>${links(section.sources)}</section>`;
@@ -242,6 +309,24 @@ photoDialog.addEventListener('keydown',event=>{
   if (event.key==='ArrowRight') { event.preventDefault(); showPhoto(photoIndex+1); }
 });
 
+function bindShare(project) {
+  const tools = caseDialog.querySelector('.share-tools');
+  const share = tools.querySelector('.copy-project');
+  const url = new URL('work/' + project.slug + '.html',location.href).href;
+  const field = tools.querySelector('input');
+  field.value = url;
+  share.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      share.textContent = 'Link copied ✓';
+      setTimeout(()=>{share.textContent = 'Copy project link';},2100);
+    } catch {
+      field.hidden = false;
+      field.select();
+    }
+  };
+}
+
 function nextChoice(project) {
   const parent = projects.get(project.parent);
   const siblings = parent
@@ -258,7 +343,11 @@ function caseMarkup(project, choice) {
     : `<img class="hero-media" src="${choice.image}" alt="${escapeHtml(choice.alt)}" ${imageSize(choice.image)} style="object-position:${choice.position}">`;
   const extraPrimary = project.primaryFilm && project.primaryFilm !== heroFilm
     ? `<section class="case-section case-films"><h3>${escapeHtml(project.primaryLabel || 'The film')}</h3><div class="film-grid single">${filmMarkup({src:project.primaryFilm,poster:project.poster,title:project.primaryLabel || project.title,caption:project.primaryCaption})}</div></section>` : '';
-  const sections = project.sections.map(section => {
+  const copy = edition[project.slug];
+  const sections = project.sections.filter(section => section.label !== 'My role').map(section => {
+    const paragraphs = copy.story?.[section.type === 'campaign' ? 'campaign' : section.label];
+    if (paragraphs) return {...section, paragraphs};
+
     if (section.type !== 'films' || !heroFilm) return section;
     return {...section, items:section.items.filter(item=>item.src!==heroFilm)};
   }).filter(section=>section.type!=='films'||section.items.length);
@@ -267,16 +356,25 @@ function caseMarkup(project, choice) {
   const nextProject = projects.get(next.slug);
   const heroCaption = project.slug === 'cn-gumball' ? 'Scene preview · silent' : project.slug === 'apple-switchers' ? 'Real voices. Animated selves.' : choice.note;
   const primaryCaption = project.primaryCaption && (!project.primaryFilm || project.primaryFilm === heroFilm) ? project.primaryCaption : '';
-  const frame = touch.frame ? `<figure class="case-moment"><img src="${touch.frame}" alt="${escapeHtml(touch.frameCaption)}" ${imageSize(touch.frame)} loading="lazy"><figcaption><span class="hand">${escapeHtml(touch.frameCaption)}</span><span class="frame-origin">A moment from the film</span></figcaption></figure>` : '';
-  const story = sections.map((section,index)=>renderSection(section) + (index===1 ? btsMarkup(project.slug) + frame : '')).join('');
+  const special = details.scenes[project.slug] || '';
+  const isSwitchers = project.slug === 'apple-switchers';
+  const story = sections.map((section,index) => renderSection(section) +
+    (index === 0 && !isSwitchers ? btsMarkup(project.slug) : '')).join('');
   const chapterNav = project.layout === 'chapters' ? `<nav class="campaign-nav" aria-label="Campaigns in this collection">${sections.filter(section => section.type === 'campaign').map(section => `<button type="button" data-case-jump="campaign-${section.id}">${escapeHtml(section.title)} <span aria-hidden="true">↓</span></button>`).join('')}</nav>` : '';
-  const hero = ['collection', 'campaign'].includes(project.layout) ? '' : project.layout === 'chapters' ? chapterNav : `<figure class="case-hero">${heroMedia}${heroCaption || primaryCaption ? `<figcaption>${heroCaption ? `<span>${escapeHtml(heroCaption)}</span>` : ''}${primaryCaption ? `<span class="media-context">${escapeHtml(primaryCaption)}</span>` : ''}</figcaption>` : ''}</figure>`;
+  let hero = ['collection', 'campaign'].includes(project.layout) ? '' : project.layout === 'chapters' ? chapterNav : `<figure class="case-hero">${heroMedia}${heroCaption || primaryCaption ? `<figcaption>${heroCaption ? `<span>${escapeHtml(heroCaption)}</span>` : ''}${primaryCaption ? `<span class="media-context">${escapeHtml(primaryCaption)}</span>` : ''}</figcaption>` : ''}</figure>`;
+  if (project.slug === 'velar-vr') hero = ''; // The navigable film replaces the static panorama.
+  if (isSwitchers) hero = `<div class="session-pair">${hero}${btsMarkup(project.slug)}</div>`;
   // The line: the campaign line set large inside its case, with what it says and why it works.
   const line = (window.PORTFOLIO_LINES || []).find(item => item.slug === project.slug);
-  const lineBlock = line ? `<section class="case-section case-copy case-line"><h3>The line</h3><div><p class="case-line-text"${line.lang === 'ar' ? ' lang="ar" dir="rtl"' : ''}>${line.line.split('\n').map(escapeHtml).join('<br>')}</p><dl class="case-line-decode">${line.decode.map(([term, detail]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(detail)}</dd></div>`).join('')}</dl></div></section>` : '';
+  const word = project.slug === 'apple-snaptacular' ? `<button type="button" class="word-button" aria-expanded="false" data-word>Take the word apart</button>
+    <div hidden class="word-parts"><span lang="ar" dir="rtl">فوتو</span> photo <b>+</b> <span lang="ar" dir="rtl">خُرافي</span> fantastic</div>` : '';
+  const lineBlock = line ? `<section class="case-section case-copy case-line"><h3>The line</h3><div><p class="case-line-text"${line.lang === 'ar' ? ' lang="ar" dir="rtl"' : ''}>${line.line.split('\n').map(escapeHtml).join('<br>')}</p>${word}<dl class="case-line-decode">${line.decode.map(([term, detail]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(detail)}</dd></div>`).join('')}</dl></div></section>` : '';
   const backLabel = project.parent ? `Back to ${projects.get(project.parent).title} ↖` : 'Back to work ↖';
   const nextLink = project.layout === 'collection' ? '<button type="button" data-next>Next project →</button>' : `<button class="next-story" type="button" data-next aria-label="Next project: ${escapeHtml(nextProject.title)}"><span><span class="hand">one more?</span><strong>${escapeHtml(nextProject.title)} ↗</strong></span><img src="${next.image}" alt="" ${imageSize(next.image)} loading="lazy" style="object-position:${next.position}"></button>`;
-  return `<header class="case-head"><div class="case-title-group"><p class="case-sidenote hand">${escapeHtml(touch.chapter)}</p><h2 id="case-title" tabindex="-1">${escapeHtml(project.title)}</h2></div><div><p class="case-deck">${escapeHtml(project.deck)}</p><div class="case-facts"><p class="case-role">My role<strong>${escapeHtml(project.role || '')}</strong></p>${(project.meta || []).map(meta=>`<p class="case-role">${escapeHtml(meta.label)}<strong>${escapeHtml(meta.value)}</strong></p>`).join('')}</div>${behindTheScenes[project.slug] ? '<button class="bts-jump" type="button" data-bts-jump>Behind the scenes ↓</button>' : ''}</div></header>${hero}${extraPrimary}${lineBlock}${story}<div class="case-end"><button type="button" data-back>${escapeHtml(backLabel)}</button>${nextLink}</div>`;
+  return `<header class="case-head"><div class="case-title-group"><p class="case-sidenote hand">${escapeHtml(touch.chapter)}</p><h2 id="case-title" tabindex="-1">${escapeHtml(project.title)}</h2>
+    <div class="share-tools"><button class="copy-project" type="button">Copy project link</button>
+    <button type="button" data-contact-open>Say hello ↗</button><input readonly hidden aria-label="Project link"></div>
+    </div><div><p class="case-deck">${escapeHtml(copy.lead)}</p><p class="my-part">${escapeHtml(copy.part)}</p><div class="case-facts"><p class="case-role">My role<strong>${escapeHtml(project.role || '')}</strong></p>${(project.meta || []).map(meta=>`<p class="case-role">${escapeHtml(meta.label)}<strong>${escapeHtml(meta.value === 'EU · CEMEA · Wider EMEA' ? 'Europe, Middle East & Africa' : meta.value)}</strong></p>`).join('')}</div>${behindTheScenes[project.slug] && !isSwitchers ? '<button class="bts-jump" type="button" data-bts-jump>Behind the scenes ↓</button>' : ''}</div></header>${hero}${lineBlock}${special}${extraPrimary}${story}<div class="case-end"><button type="button" data-back>${escapeHtml(backLabel)}</button>${nextLink}</div>`;
 }
 
 async function openCase(slug, target, updateUrl = true) {
@@ -302,6 +400,8 @@ async function openCase(slug, target, updateUrl = true) {
   if (thumb && document.startViewTransition && motionAllowed()) thumb.style.viewTransitionName = 'selected-cover';
   const render = () => {
     if (thumb) thumb.style.viewTransitionName = '';
+    caseLifetime?.abort();
+    caseLifetime = new AbortController();
     document.querySelector('#case-content').innerHTML = caseMarkup(project, choice);
     document.querySelector('#case-client').innerHTML = window.portfolioBrandMarkup(project.client);
     document.querySelector('#case-close').textContent = project.parent ? `← ${projects.get(project.parent).title}` : '← Back to work';
@@ -314,7 +414,10 @@ async function openCase(slug, target, updateUrl = true) {
     if (cover && thumb && document.startViewTransition && motionAllowed()) cover.style.viewTransitionName = 'selected-cover';
     caseDialog.querySelector('[data-back]').addEventListener('click', closeCase);
     caseDialog.querySelector('[data-next]').addEventListener('click', nextCase);
+    details.bindCase(caseDialog, motionAllowed, caseLifetime.signal);
+    if (slug === 'velar-vr') window.bindPanoramas(caseDialog,caseLifetime.signal);
     bindCampaignFilms(project);
+    bindShare(project);
     caseDialog.querySelectorAll('[data-child-project]').forEach(button => button.addEventListener('click', () => {
       openCase(button.dataset.childProject, button);
     }));
@@ -340,7 +443,7 @@ async function openCase(slug, target, updateUrl = true) {
       caseDialog.querySelectorAll('video').forEach(other=>{if(other!==video) other.pause();});
     }));
     if (updateUrl) history.pushState({project:slug, returnToWork:true, caseDepth, parent:parentOrigin},'', '#project='+slug);
-    document.title = `${project.title} — Ziad Shehade`;
+    document.title = `${project.title} · ${project.client} — Ziad Shehade`;
   };
   if (thumb && document.startViewTransition && motionAllowed()) {
     const transition = document.startViewTransition(render);
@@ -353,6 +456,7 @@ async function openCase(slug, target, updateUrl = true) {
 }
 
 function finishClose() {
+  caseLifetime?.abort();
   document.title = siteTitle;
   if (photoDialog.open) photoDialog.close();
   caseDialog.querySelectorAll('video').forEach(video=>video.pause());
@@ -425,4 +529,5 @@ contactDialog.addEventListener('click', event => {
 });
 
 renderGrid();
+startListeningRoom();
 syncRoute();

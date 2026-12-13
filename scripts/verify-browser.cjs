@@ -1,0 +1,184 @@
+// Run with Playwright and Chrome against the local Pages-shaped preview.
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const base = 'http://127.0.0.1:' + Number(process.argv[2] || 4174) + '/portfolio/';
+const errors = [];
+
+async function check(browser,width,height,reduce) {
+  const touch = width<=430;
+  const page = await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,
+    reducedMotion:reduce?'reduce':'no-preference'});
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if (r.status()>=400) errors.push(r.status()+' '+r.url());});
+  page.setDefaultTimeout(6500);
+  const q = selector=>page.locator(selector).first();
+  const activate = async selector => {
+    const target=q(selector);
+    await target.scrollIntoViewIfNeeded();
+    if(touch) await target.tap();
+    else await target.click();
+  };
+  const go = async slug=>{
+    await page.goto(base+'#project='+slug);
+    await page.waitForFunction(s=>document.querySelector('#case-dialog').open &&
+      document.querySelector('.share-tools input').value.endsWith('/'+s+'.html'),slug);
+  };
+  const playing = selector=>page.waitForFunction(s=>{
+    const v=document.querySelector(s);
+    return v && !v.paused && v.readyState>=2 && v.currentTime>0;
+  },selector);
+  const visible = selector=>q(selector).waitFor({state:'visible'});
+  const closed = selector=>q(selector).waitFor({state:'hidden'});
+  const slide = async (selector,value)=>q(selector).evaluate((el,n)=>{
+    el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));
+  },value);
+  // Avoid touching the system clipboard.
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.testLink=s}}));
+  await page.goto(base);
+  await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.locator('[data-campaign]').count(),18);
+  assert.equal(await page.locator('.film-break').count(),3);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  console.log('Checking',width,reduce?'reduced motion':'normal motion');
+  await activate('.hello-top');
+  await visible('#contact-dialog a[href^="mailto"]');
+  await activate('#contact-close');
+  await activate('#hero-project');
+  await visible('.focus-shot[data-state="done"]');
+  await activate('#hero-project');
+  await visible('.focus-shot[data-state="ready"]');
+  await activate('#full-film');
+  await playing('#screening video');
+  await activate('[data-screen-case]');
+  await visible('.slow');
+  await activate('.copy-project');
+  assert.equal(await page.evaluate(()=>window.testLink),base+'work/apple-relax-saudi.html');
+  await activate('.share-tools [data-contact-open]');
+  await visible('#contact-dialog');
+  await page.keyboard.press('Escape');
+  await closed('#contact-dialog');
+  await activate('[data-speed="0.5"]');
+  await playing('.slow video');
+  assert.equal(await q('.slow video').evaluate(v=>v.playbackRate),.5);
+  await activate('[data-speed="2"]');
+  assert.equal(await q('.slow video').evaluate(v=>v.playbackRate),2);
+  await activate('[data-bts-photo]');
+  await activate('#photo-next');
+  await activate('#photo-close');
+  await activate('#case-close');
+  await closed('#case-dialog');
+  await activate('#next-moment');
+  await visible('[data-slot="0"] [aria-label="Open Switchers"]');
+  await activate('#hero-project');
+  await visible('.session-pair');
+  await activate('#case-close');
+  await closed('#case-dialog');
+  console.log('Opening, contact, credits, speed and film deck passed');
+  await activate('#listen [data-language="en"]');
+  await playing('#listen [data-voice="en"]');
+  await activate('#listen [data-language="ar"]');
+  await playing('#listen [data-voice="ar"]');
+  assert(await q('#listen [data-voice="en"]').evaluate(v=>v.paused&&v.hidden));
+  await activate('[data-listen]');
+  await visible('.film-versions');
+  assert.equal(await page.locator('[data-film-version]').count(),8);
+  const main = '.film-versions video';
+  await q(main).evaluate(async v=>{v.muted=true;await v.play();v.currentTime=12;});
+  await page.waitForFunction(()=>document.querySelector('.film-versions video').currentTime>=12);
+  for (let i=1;i<8;i++) {
+    await activate('[data-film-version="'+i+'"]');
+    await playing(main);
+    await page.waitForFunction(()=>document.querySelector('.film-versions video').currentTime>=11.9);
+  }
+  await q(main).evaluate(v=>v.pause());
+  await activate('[data-film-version="0"]');
+  await page.waitForFunction(()=>document.querySelector('.film-versions video').currentTime>=11.9);
+  assert(await q(main).evaluate(v=>v.paused));
+  await activate('#case-close');
+  await visible('.campaign-collection');
+  await activate('[data-child-project="apple-iphone-launch-localisation"]');
+  await visible('.film-versions');
+  await activate('#case-close');
+  await visible('.campaign-collection');
+  await activate('#case-close');
+  await closed('#case-dialog');
+  console.log('Both coffee clips, eight full versions and collection history passed');
+  await activate('.moment-play');
+  await playing('.moment-play video');
+  await activate('.moment-case');
+  await visible('#case-dialog');
+  await activate('#case-close');
+  await closed('#case-dialog');
+  await activate('.project-cover[data-project="apple-snaptacular"]');
+  await activate('[data-word]');
+  await visible('.word-parts');
+  await activate('[data-word]');
+  await closed('.word-parts');
+  await activate('#case-next');
+  await closed('[data-word]');
+  await go('lr-journey-rediscovery');
+  await slide('.diary input',100);
+  assert.equal(await q('.diary-image img+img').evaluate(el=>getComputedStyle(el).opacity),'1');
+  await go('lr-ramadan-2019');
+  await q('.lower').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  if (!reduce) await page.waitForFunction(()=>Number(document.querySelector('.lower input').value)>80);
+  await slide('.lower input',55);
+  await page.waitForFunction(()=>document.querySelector('.lower video').currentTime>2 && document.querySelector('.lower video').currentTime<3);
+  await go('velar-vr');
+  assert.equal(await page.locator('.panorama').count(),2);
+  for(let i=0;i<2;i++){
+    const panel=page.locator('.panorama').nth(i);
+    await panel.locator('.start').click();
+    await panel.locator('video').evaluate(v=>new Promise(resolve=>{
+      if(v.currentTime>0) return resolve();
+      v.addEventListener('timeupdate',resolve,{once:true});
+    }));
+    await panel.locator('canvas').waitFor({state:'visible'});
+    await panel.locator('.start').click();
+    await panel.locator('[data-turn="1"]').click();
+    await panel.locator('.view').press('ArrowLeft');
+    await panel.locator('.reset-view').click();
+    await panel.locator('.cc').click();
+    assert.equal(await panel.locator('.cc').getAttribute('aria-pressed'),'false');
+    assert(!/couldn/.test(await panel.locator('.hint').textContent()));
+  }
+  console.log('Wall, word, diary, lowering and both panoramas passed');
+  await page.goto(base+'#studio');
+  await activate('[data-read="2"]');
+  assert.equal(await q('.vowel-type small').innerText(),'mulk');
+  await activate('[data-study="1"]');
+  await activate('[data-stress="0"]');
+  assert.equal(await q('.subtext').innerText(),'Someone else did.');
+  await activate('[data-study="2"]');
+  await activate('.dub');
+  for(let i=0;i<5;i++)await activate('.cut');
+  await visible('.reveal .dialogue[lang="ar"]');
+  await activate('.roll');
+  await visible('.cinema[data-speaker="a"]');
+  await activate('.roll');
+  await activate('#background-open');
+  await visible('#review-dialog');
+  await activate('#review-close');
+  console.log('Studies and background passed');
+  const slugs=await page.evaluate(()=>window.PORTFOLIO_PROJECTS.map(item=>item.slug));
+  for(const slug of slugs){
+    if(!touch){
+      await page.goto(base+'work/'+slug+'.html',{waitUntil:'commit'});
+      await page.waitForURL(base+'index.html#project='+slug);
+    } else await go(slug);
+    await visible('#case-dialog');
+    assert.equal(await q('.share-tools input').inputValue(),base+'work/'+slug+'.html');
+    await page.evaluate(()=>document.fonts.ready);
+    assert(await q('#case-dialog').evaluate(el=>el.scrollWidth<=innerWidth),slug+' overflows');
+  }
+  await page.close();
+  console.log(slugs.length,'cases passed at',width);
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    await check(browser,390,844,false);
+    await check(browser,1366,840,true);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
