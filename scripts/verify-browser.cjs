@@ -47,6 +47,13 @@ async function check(browser,width,height,reduce) {
   await visible('.focus-shot[data-state="done"]');
   await activate('#hero-project');
   await visible('.focus-shot[data-state="ready"]');
+  for(const index of [2,1,0]) {
+    const negative = '[data-print="'+index+'"]';
+    await activate(negative);
+    await visible(negative+'[aria-pressed="true"]');
+    assert.equal(await page.locator('.negatives [aria-pressed="true"]').count(),1);
+  }
+  await visible('[data-slot="0"] .focus-shot');
   await activate('#full-film');
   await playing('#screening video');
   await activate('[data-screen-case]');
@@ -143,23 +150,21 @@ async function check(browser,width,height,reduce) {
     assert(!/couldn/.test(await panel.locator('.hint').textContent()));
   }
   console.log('Wall, word, diary, lowering and both panoramas passed');
-  await page.goto(base+'#studio');
-  await activate('[data-read="2"]');
-  assert.equal(await q('.vowel-type small').innerText(),'mulk');
-  await activate('[data-study="1"]');
-  await activate('[data-stress="0"]');
-  assert.equal(await q('.subtext').innerText(),'Someone else did.');
-  await activate('[data-study="2"]');
-  await activate('.dub');
-  for(let i=0;i<5;i++)await activate('.cut');
-  await visible('.reveal .dialogue[lang="ar"]');
-  await activate('.roll');
-  await visible('.cinema[data-speaker="a"]');
-  await activate('.roll');
+  await page.goto(base+'#work');
+  await activate('button[data-view="index"]');
+  assert.equal(await page.locator('[data-campaign] .project-cover:visible').count(),18);
+  await closed('.film-break');
+  await activate('[data-campaign="apple-pay-riyadh"] h3 button');
+  await visible('#case-dialog');
+  await activate('#case-close');
+  await closed('#case-dialog');
+  await activate('button[data-view="wall"]');
+  await visible('.film-break');
+  await page.goto(base+'#about');
   await activate('#background-open');
   await visible('#review-dialog');
   await activate('#review-close');
-  console.log('Studies and background passed');
+  console.log('Wall, index and background passed');
   const slugs=await page.evaluate(()=>window.PORTFOLIO_PROJECTS.map(item=>item.slug));
   for(const slug of slugs){
     if(!touch){

@@ -97,6 +97,7 @@ function setup() {
 const cases = [
   ['touch img capture transfers to button without cancelling swipe', s => { s.down(); s.move(180); s.move(110); s.up(); assert.equal(s.front(), 1); assert.ok(s.events.includes('lostpointercapture:img')); }],
   ['direct touch on button advances once', s => { s.down(s.button); s.move(180); s.move(110); s.up(); assert.equal(s.front(), 1); }],
+  ['swipe right shows the previous photograph', s => { s.down(); s.move(230); s.move(300); s.up(300); assert.equal(s.front(), 2); }],
   ['desktop button swipe advances once', s => { s.down(s.button, false); s.move(180); s.move(110); s.up(); assert.equal(s.front(), 1); }],
   ['completed swipe suppresses its click and keeps keyboard activation', s => { s.down(); s.move(180); s.move(110); s.up(); s.dispatch('click', s.img); assert.deepEqual(s.opened, []); s.dispatch('click', s.cards[1].querySelector('button'), {detail: 0}); assert.deepEqual(s.opened, ['1']); }],
   ['short touch drag settles without opening case', s => { s.down(); s.move(180); s.up(180); s.dispatch('click', s.img); assert.equal(s.front(), 0); assert.deepEqual(s.opened, []); }],

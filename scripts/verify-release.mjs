@@ -14,7 +14,7 @@ const exists = relative => fs.existsSync(path.join(root, relative));
 const entryFiles = ['index.html', 'work.html', 'about.html'];
 const dataFiles = ['work-data.js', 'background-data.js', 'choices.js', 'personal-touches.js', 'bts-content.js', 'image-dimensions.js', 'brands.js', 'captions.js', 'lines-data.js', 'edition.js', 'details.js'];
 const stylesheetFiles = ['site.css', 'fonts.css', 'opening.css', 'collection.css', 'brands.css', 'localisation.css', 'lines.css', 'edition.css'];
-const runtimeFiles = [...entryFiles, ...dataFiles, ...stylesheetFiles, 'studio.js', 'panorama.js', 'site.js', 'hero-deck.js', 'legacy-route.js', 'favicon.svg', 'robots.txt', 'sitemap.xml'];
+const runtimeFiles = [...entryFiles, ...dataFiles, ...stylesheetFiles, 'panorama.js', 'site.js', 'hero-deck.js', 'legacy-route.js', 'favicon.svg', 'robots.txt', 'sitemap.xml'];
 const allFiles = [];
 
 function inventory(directory = '') {
@@ -78,7 +78,7 @@ const context = {
     createHeroDeck: () => ({ sync() {}, setMotionPaused() {} }),
   },
   document: { querySelector: node, querySelectorAll: () => [], addEventListener() {}, hidden: false },
-  AbortController, location: { hash: '' }, IntersectionObserver: class { observe() {} }, console,
+  AbortController, navigator: {}, location: { hash: '' }, IntersectionObserver: class { observe() {} }, console,
 };
 vm.createContext(context);
 for (const relative of dataFiles) vm.runInContext(read(relative), context, { filename: relative });

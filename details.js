@@ -48,7 +48,7 @@ window.portfolioDetails = (() => {
           <figcaption><span>Apple · Health</span><span aria-live="polite" class="voice-status">One scene, two languages</span></figcaption>
         </figure>
         <div class="coffee-pitch">
-          <h3>${home ? 'She only ordered a coffee.' : 'Listen to the interruptions.'}</h3>
+          <h3>${home ? '<span>She only</span> ordered a coffee.' : 'Listen to the interruptions.'}</h3>
           <p>${home ? 'It came with a second opinion. Listen to how quickly the next stranger jumps in.' : 'Three different voices. Seven seconds to get a word in.'}</p>
           <div class="voice-buttons">${['English','Arabic'].map((name,i)=>`<button type="button" data-language="${i?'ar':'en'}" aria-pressed="false">Play in ${name}</button>`).join('')}</div>
           <details><summary>Read the English dialogue</summary>

@@ -111,7 +111,9 @@
   transform: translateY(4px);
   transition: opacity 200ms, transform 250ms;
 }
-.project-cover:hover .open-hint,
+@media (hover:hover) and (pointer:fine) {
+  .project-cover:hover .open-hint { opacity: 1; transform: none; }
+}
 .project-cover:focus-visible .open-hint { opacity: 1; transform: none; }
 @media (max-width: 1100px) and (min-width: 701px) {
   .project-info h3 { min-height: 2.2em; }
@@ -130,132 +132,9 @@
   .project-info .brand-range-rover { width: 94px; }
   .project-annotation { font-size: 24px; }
 }
-/* The work as a studio wall: taped prints, each with a handwritten sticky note. */
-#project-grid {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: clamp(48px, 5vw, 72px) clamp(20px, 3vw, 48px) clamp(64px, 7vw, 100px);
-  background: var(--butter);
-  border-radius: 4px;
-}
-.wall-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; gap: 76px 38px; }
-.wall-card { grid-column: span var(--span); transform: translateY(var(--drop)); }
-.wall-print {
-  position: relative;
-  margin: 0;
-  padding: 9px;
-  background: var(--white);
-  box-shadow: 0 6px 18px #17203920;
-  transform: rotate(var(--turn));
-  transform-origin: 50% 60%;
-  transition: transform 350ms cubic-bezier(.2, .75, .2, 1), box-shadow 350ms ease;
-}
-.wall-print::after {
-  content: "";
-  position: absolute;
-  top: -13px;
-  left: 50%;
-  width: 96px;
-  height: 28px;
-  margin-left: -48px;
-  background: #ffffffa8;
-  box-shadow: 0 1px 3px #1720391a;
-  transform: rotate(-3deg);
-  pointer-events: none;
-}
-.wall-card:nth-child(even) .wall-print::after { transform: rotate(4deg); }
-.sticky {
-  position: relative;
-  z-index: 2;
-  width: var(--sticky-width);
-  margin-top: var(--overlap);
-  padding: 16px 16px 18px;
-  background: linear-gradient(170deg, #ffe37a 0%, #ffdc5e 88%, #f5cf4c 100%);
-  box-shadow: 0 8px 14px -6px #17203955, 0 1px 2px #1720391f;
-  color: var(--blue);
-  font-family: var(--hand);
-  transform: translateX(var(--nudge)) rotate(var(--tilt));
-}
-.sticky-r { margin-left: auto; }
-.sticky-l { margin-right: auto; }
-.paper-p { background: linear-gradient(170deg, #ffcdd5 0%, #ffbfca 88%, #f4adba 100%); }
-.paper-b { background: linear-gradient(170deg, #d6e5ff 0%, #c7dbff 88%, #b5cdf5 100%); }
-.wall-card:nth-child(3n + 1) .sticky.paper-y { color: var(--red); }
-.fix-pin::before {
-  content: "";
-  position: absolute;
-  top: -7px;
-  left: 50%;
-  width: 15px;
-  height: 15px;
-  margin-left: -7px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #e46a7c, #ac3448 60%, #6e1b2b);
-  box-shadow: 0 3px 4px #17203955;
-}
-.fix-pin.paper-p::before { background: radial-gradient(circle at 35% 35%, #5b7fd6, #193d91 60%, #0f2560); }
-.fix-tape::before {
-  content: "";
-  position: absolute;
-  top: -11px;
-  left: 50%;
-  width: 64px;
-  height: 21px;
-  margin-left: -32px;
-  background: #ffffffb0;
-  box-shadow: 0 1px 2px #1720391a;
-  transform: rotate(-5deg);
-}
-.sticky .client { display: flex; align-items: center; height: 26px; margin-bottom: 4px; }
-.sticky .brand-mark { max-width: 96px; }
-.sticky .brand-apple { --logo-height: 22px; }
-.sticky .brand-land-rover { --logo-height: 28px; }
-.sticky .brand-range-rover { width: 96px; }
-.sticky .brand-fab { --logo-height: 22px; padding: 3px 7px; }
-.sticky .brand-cartoon-network { --logo-height: 22px; padding: 4px 6px; }
-.sticky .brand-la-vache-qui-rit { --logo-height: 32px; }
-.sticky h3 { font-family: var(--hand); font-size: clamp(30px, 2.6vw, 40px); font-weight: 400; line-height: .95; }
-.sticky h3 button { text-align: left; }
-.sticky h3 button:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
-.sticky h3 button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
-.sticky-deck { margin-top: 8px; font-size: clamp(20px, 1.7vw, 24px); line-height: 1.08; }
-.sticky-role { margin-top: 10px; font-size: 19px; line-height: 1; opacity: .85; }
-@media (hover: hover) and (pointer: fine) {
-  .wall-card:hover .wall-print,
-  .wall-card:focus-within .wall-print { transform: rotate(0deg) translateY(-5px); box-shadow: 0 14px 28px #17203926; }
-}
-@media (max-width: 900px) {
-  .wall-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 64px 28px; }
-  .wall-card { grid-column: span var(--tablet-span); transform: none; }
-}
-@media (max-width: 600px) {
-  #project-grid { padding: 40px 16px 56px; }
-  .wall-grid { grid-template-columns: minmax(0, 1fr); gap: 56px; }
-  .wall-card { grid-column: auto; }
-  .sticky { width: 94%; transform: rotate(var(--tilt)); }
-  .sticky h3 { font-size: 32px; }
-  .sticky-deck { font-size: 21px; }
-}
-
-/* The little things: each print plays its moment; the caption is Ziad's red-pen note. */
-.little-frame .moment-play { position: relative; display: block; width: 100%; }
-.little-frame .moment-play video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 200ms; }
-.little-frame.is-playing .moment-play video { opacity: 1; }
 .play-badge { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 34px; height: 34px; padding-left: 2px; border-radius: 50%; background: var(--butter); color: var(--blue); font-size: 12px; box-shadow: 0 2px 6px #17203933; transition: transform 200ms, opacity 200ms; }
-.little-frame.is-playing .play-badge { opacity: 0; }
-.little-frame .moment-play:hover .play-badge { transform: scale(1.08); }
-.little-frame .moment-play:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-.little-frame figcaption { padding: 10px 6px 12px; white-space: normal; }
-.little-frame figcaption .hand { display: block; color: var(--red); font-size: clamp(20px, 1.7vw, 24px); line-height: 1.05; }
 .moment-case { margin-top: 6px; color: #535b6d; font-size: 12px; text-align: left; }
 .moment-case:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 600px) {
-  .moment-collection { grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 0 10px; }
-  .little-frame, .little-frame:nth-child(2), .little-frame:nth-child(3) { width: 82%; margin-top: 0; }
-  .little-frame:nth-child(2) { justify-self: end; }
-  .little-frame figcaption .hand { font-size: 24px; }
-}
-
 /* This loop is drawn to the button bounds, including the arrow. */
 .work-invitation {
   flex-wrap: wrap;
@@ -332,10 +211,7 @@
     font-size: 25px;
   }
 }
-@media (prefers-reduced-motion: reduce) {html:not(.motion-playing) .wall-card:hover .wall-print, html:not(.motion-playing) .wall-card:focus-within .wall-print{
-    transform: rotate(var(--turn));
-    transition: none;
-  }html:not(.motion-playing) .work-invitation #surprise-project, html:not(.motion-playing) .work-invitation #surprise-project:hover{
+@media (prefers-reduced-motion: reduce) {html:not(.motion-playing) .work-invitation #surprise-project, html:not(.motion-playing) .work-invitation #surprise-project:hover{
     transform: rotate(2deg);
     transition: none;
   }html:not(.motion-playing) #surprise-project:hover > span:last-child{
@@ -344,10 +220,184 @@
 }
 /* The explicit motion control has the same effect as the system preference. */
 html:has(body.motion-paused){scroll-behavior:auto!important}
-.motion-paused .wall-card:hover .wall-print,
-.motion-paused .wall-card:focus-within .wall-print{transform:rotate(var(--turn));transition:none}
 .motion-paused .work-invitation #surprise-project,
 .motion-paused .work-invitation #surprise-project:hover{transform:rotate(2deg);transition:none}
 .motion-paused #surprise-project:hover>span:last-child,
 .motion-paused .deck-controls #next-moment:hover span{transform:none}
 .motion-paused *, .motion-paused *::before, .motion-paused *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+
+/* The studio wall. Four larger compositions separate the mounted prints. */
+.work-section{position:relative;overflow:clip;background:var(--paper),#fffaf0;color:var(--blue);padding-block:clamp(60px,6vw,100px) clamp(88px,9vw,160px)}
+#project-grid,.work-section .section-top{max-width:1400px;margin-inline:auto}
+.work-section .section-top{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4vw;margin-bottom:clamp(44px,4vw,66px)}
+.work-section .section-top h2{font-size:clamp(60px,8.6vw,142px);white-space:nowrap}
+.section-top h2 .hand{color:var(--red)}
+.section-top .view-options{gap:clamp(16px,2.2vw,36px);padding:0}
+.section-top .work-invitation{padding:0;margin:0}
+.view-options button{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:17px;font-weight:500}
+.view-options button svg{width:19px;height:19px}
+.view-options button[aria-pressed=true]:after{position:absolute;content:"";inset:auto -4px 0;height:7px;background:url('marks/pen.svg') center/100% 100% no-repeat}
+.view-options button:hover{color:var(--red)}
+.wall-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:center;gap:clamp(65px,7.4vw,124px) clamp(24px,5vw,84px)}
+.wall-card{position:relative;grid-column:span var(--span)}
+.wall-print{position:relative;width:100%;margin:0;isolation:isolate}
+.wall-print .project-cover{isolation:isolate}
+.wall-print .key-frame{display:block}
+.wall-print figcaption{position:relative;padding:20px 0 0}
+.credit{display:flex;align-items:center;gap:clamp(12px,1.25vw,22px);color:inherit}
+.credit .client{display:flex;align-items:center;max-width:20%;flex-shrink:0}
+.credit .brand-mark{max-width:100%}
+.credit .brand-mark img{max-height:44px;width:auto}
+.credit .brand-apple img{height:clamp(22px,2.25vw,34px)}
+.credit .brand-range-rover img{width:100%}
+.credit h3{font:800 clamp(25px,2.6vw,46px)/.99 var(--display);letter-spacing:-.05em;text-wrap:balance}
+.credit h3 button{text-align:left;letter-spacing:inherit;text-wrap:inherit}
+@media(hover:hover){.credit h3 button:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}}
+.print-role{font:500 clamp(13px,1.05vw,17px)/1.35 var(--body);margin-top:.45em;color:#435478}
+.wall-card .annotation{color:var(--red);margin-top:13px;font-size:clamp(25px,2.25vw,40px);line-height:1.04;text-wrap:balance}
+[data-view="wall"] .wall-print .key-frame{transition:scale .45s cubic-bezier(.2,.75,.2,1)}
+[data-view="wall"] .wall-print:focus-within .key-frame{scale:1.035}
+@media(hover:hover){[data-view="wall"] .wall-print:hover .key-frame{scale:1.035}}
+[data-view="wall"] .wall-print:after{display:none}
+[data-view="wall"] .print .wall-print,[data-view="wall"] .archive .wall-print{
+  padding:clamp(10px,1.15vw,19px);background:var(--paper),white;
+  box-shadow:1px 3px 4px #38230a0f,2px 14px 26px #38230a20;transform:rotate(var(--turn))
+}
+[data-view="wall"] .print .wall-print:after,[data-view="wall"] .archive .wall-print:after{
+  display:block;width:31%;height:clamp(28px,3vw,49px);left:34%;top:0;transform:translateY(-48%) rotate(-5deg)
+}
+[data-view="wall"] .print:nth-child(odd) .wall-print:after{transform:translateY(-48%) rotate(7deg);background:var(--paper),#ffc6b9de}
+[data-view="wall"] :is(.print,.archive) figcaption{padding:20px 7px 9px}
+[data-view="wall"] .print .annotation{font-size:clamp(23px,2vw,32px)}
+[data-view="wall"] .archive .wall-print{width:84%;margin-left:12%;transform:rotate(3deg)}
+[data-view="wall"] .archive .project-cover{isolation:auto;overflow:visible}
+[data-view="wall"] .archive .companion{position:absolute;z-index:-2;top:-14%;left:-14%;padding:2%;background:#fffef3;transform:rotate(-11deg);box-shadow:0 4px 12px #251c1233}
+[data-view="wall"] .archive .key-frame{position:relative;box-shadow:0 0 0 10px white}
+[data-view="wall"] .plate .project-cover{aspect-ratio:1.82;box-shadow:0 1px 3px #19275012}
+[data-view="wall"] .plate figcaption{display:flex;justify-content:space-between;align-items:start;gap:24px}
+[data-view="wall"] .plate .annotation{width:36%;flex:none;transform:rotate(-4deg);font-size:clamp(24px,2vw,33px);margin-top:0}
+[data-view="wall"] .plate .credit{flex:1}
+[data-view="wall"] .plate .brand-range-rover{width:100px}
+[data-view="wall"] .plate .brand-fab{padding:4px 7px}
+[data-view="wall"] .plate .brand-fab img{height:23px}
+[data-view="wall"] .poster .wall-print{color:white;background:#0a1836}
+[data-view="wall"] .poster .project-cover{aspect-ratio:2.34}
+[data-view="wall"] .poster .key-frame{object-position:50% 40%}
+[data-view="wall"] .poster .project-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(5deg,#061129e0,#06112966 25%,transparent 55%);pointer-events:none}
+[data-view="wall"] .poster .open-hint{display:none}
+[data-view="wall"] .poster figcaption{position:absolute;inset:0;display:flex;align-items:end;padding:3.7%;pointer-events:none}
+[data-view="wall"] .poster .credit h3{font-size:clamp(42px,6.7vw,102px)}
+[data-view="wall"] .poster .credit{gap:clamp(20px,2.5vw,44px);width:100%}
+[data-view="wall"] .poster .credit button{pointer-events:auto}
+[data-view="wall"] .poster .brand-mark{filter:brightness(0) invert()}
+[data-view="wall"] .poster .brand-apple img{height:clamp(42px,5.25vw,86px);max-height:none}
+[data-view="wall"] .poster .print-role{color:inherit;font-size:clamp(14px,1.3vw,21px)}
+[data-view="wall"] .poster .annotation{position:absolute;top:7%;right:4%;font-size:clamp(26px,3.15vw,51px);line-height:.96;background:var(--paper),var(--lemon);color:var(--blue);padding:.57em .6em .7em;margin:0;max-width:30%;transform:rotate(5deg);box-shadow:1px 4px 12px #101e3d40}
+[data-view="wall"] .poster .annotation:before{content:"";position:absolute;top:-8%;left:30%;width:48%;height:20%;transform:rotate(-9deg);background:var(--paper),#ffffff9e}
+[data-view="wall"] [data-campaign="velar-vr"] .annotation{background-color:var(--sea);transform:rotate(-4deg)}
+[data-view="wall"] .triptych .project-cover{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:5px;aspect-ratio:2.15;transform:rotate(var(--turn));background:none;overflow:visible}
+[data-view="wall"] .triptych .project-cover img{min-width:0;min-height:0;object-fit:cover;box-shadow:0 4px 10px #35182114}
+[data-view="wall"] .triptych .key-frame{grid-area:1/2/2/3}
+[data-view="wall"] .triptych .companion:nth-child(2){grid-column:1;object-position:72% 50%}
+[data-view="wall"] .triptych .companion:last-of-type{object-position:82% 50%}
+[data-view="wall"] [data-campaign="apple-arabic-localisation"] .companion:last-of-type{object-position:50% 50%}
+[data-view="wall"] [data-campaign="apple-arabic-localisation"] .companion:nth-child(2){object-position:50% 50%;transform:scale(1.01);clip-path:inset(0)}
+[data-view="wall"] .triptych .project-cover video{grid-column:2;z-index:1}
+[data-view="wall"] .triptych .open-hint{z-index:2}
+[data-view="wall"] .triptych figcaption{padding:30px 0 0}
+[data-view="wall"] [data-campaign="apple-arabic-localisation"] .project-cover{aspect-ratio:3.7;grid-template-columns:1fr 1fr 1fr}
+[data-view="wall"] [data-campaign="apple-arabic-localisation"] figcaption{display:flex;justify-content:space-between;align-items:center}
+[data-view="wall"] [data-campaign="apple-arabic-localisation"] .annotation{margin:0}
+[data-view="wall"] .billboard .wall-print{display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center;gap:5%;padding:4.5%;background:var(--paper),var(--rose)}
+[data-view="wall"] .billboard .project-cover{grid-area:1/2;aspect-ratio:1.65;transform:rotate(var(--turn));box-shadow:0 6px 15px #57271024;outline:10px solid white}
+[data-view="wall"] .billboard figcaption{padding:0}
+[data-view="wall"] .billboard .annotation{transform:rotate(-4deg);margin-top:4%}
+.outdoor-line{display:block;position:relative;font:800 min(5.47vw,85px)/1.5 Alexandria,sans-serif;letter-spacing:normal;text-align:left;margin-bottom:8%;color:var(--blue);white-space:nowrap}
+.billboard .outdoor-line:after{content:"";position:absolute;left:5%;bottom:-5%;width:70%;height:12%;transform:rotate(-3deg);background:url('marks/pen.svg') center/100% 100% no-repeat}
+[data-view="wall"] [data-campaign="apple-gaming"] figcaption{display:block}
+[data-view="wall"] [data-campaign="apple-gaming"] .annotation{display:none}
+[data-view="wall"] [data-campaign="apple-gaming"] .outdoor-line{font-size:clamp(24px,2.55vw,41px);color:var(--red);margin-bottom:18px}
+[data-view="wall"] [data-campaign="apple-gaming"] .project-cover{aspect-ratio:2.15}
+
+
+/* A quick index keeps the same order, click targets, project and return focus. */
+#project-grid[data-view="index"] .wall-grid{display:block}
+[data-view="index"] :is(.annotation,.film-break,.outdoor-line,.companion,.open-hint,.wall-print:after){display:none}
+[data-view="index"] .wall-print{display:flex;align-items:center;gap:clamp(15px,3vw,48px);border-top:1px solid #193d9140;padding:16px 0}
+[data-view="index"] .wall-card:last-child .wall-print{border-bottom:1px solid #193d9140}
+[data-view="index"] .wall-print figcaption{padding:0;position:static;flex:1}
+[data-view="index"] .credit{flex-direction:row-reverse;justify-content:space-between}
+[data-view="index"] .credit .brand-mark{max-width:130px}
+[data-view="index"] .credit .brand-mark img{max-height:26px}
+[data-view="index"] .credit .brand-range-rover{width:100%}
+[data-view="index"] .credit h3 button:after{content:"";position:absolute;inset:0}
+[data-view="index"] .credit h3 button:hover{text-decoration:none;color:var(--red)}
+[data-view="index"] .project-cover{flex:none;width:clamp(85px,14vw,165px)}
+[data-view="index"] .wall-print:hover .project-cover{transform:rotate(-3deg)}
+@media(max-width:1040px){
+  .wall-grid{column-gap:3.8vw;row-gap:68px}
+  .work-section .section-top{gap:2.7vw}
+  .work-invitation #surprise-project{padding:16px 23px;min-height:63px;gap:7px}
+  #surprise-project .hand{font-size:24px}
+  .section-top .view-options{gap:15px}
+  .view-options button{font-size:15px;gap:6px}
+  .view-options button svg{width:16px}
+  [data-view="wall"] .plate figcaption{display:block}
+  [data-view="wall"] .plate .annotation{width:auto;transform:none;margin-top:12px}
+  [data-view="wall"] .billboard .project-cover{outline-width:7px}
+  [data-view="wall"] [data-campaign="apple-arabic-localisation"] .annotation{width:45%}
+  .print-role{font-size:13px}
+}
+@media(max-width:760px){
+  .work-section .section-top{grid-template-columns:1fr auto;gap:13px 15px;align-items:center;margin-bottom:31px}
+  .work-section .section-top h2{font-size:clamp(44px,13.5vw,76px)}
+  .work-section .section-top .work-invitation{justify-self:start;align-items:stretch;grid-area:2/1/3/3;display:block;width:100%}
+  .work-invitation #surprise-project{margin-left:0;margin-right:auto;transform:rotate(-3deg);padding:10px 20px;min-height:50px}
+  #surprise-project .hand{font-size:22px}
+  #surprise-project>span:last-child{font-size:17px}
+  .wall-grid{display:flex;flex-direction:column;align-items:stretch;gap:clamp(48px,11vw,68px)}
+  .wall-print .credit h3{font-size:clamp(26px,7.4vw,40px)}
+  .wall-card .annotation{font-size:clamp(23px,6.3vw,32px);margin-top:10px}
+  [data-view="wall"] .wall-card.print{width:90%;align-self:center}
+  [data-view="wall"] .print:nth-child(odd) .wall-print{transform:rotate(-2deg)}
+  [data-view="wall"] .print:nth-child(even) .wall-print{transform:rotate(2deg)}
+  [data-view="wall"] :is(.print,.archive) figcaption{padding:15px 5px 7px}
+  [data-view="wall"] .archive{margin-top:9%}
+  [data-view="wall"] :is(.poster,.billboard){margin-inline:calc(-1 * var(--gutter))}
+  [data-view="wall"] .poster .project-cover{aspect-ratio:1.02}
+  [data-view="wall"] .poster :is(.key-frame,video){object-position:48% 50%}
+  [data-view="wall"] .poster figcaption{padding:var(--gutter) var(--gutter) 8%}
+  [data-view="wall"] .poster .credit{gap:13px}
+  [data-view="wall"] .poster .credit h3{font-size:clamp(30px,8.8vw,58px)}
+  [data-view="wall"] .poster .annotation{top:6%;right:3%;max-width:35%;font-size:clamp(19px,5.1vw,29px)}
+  [data-view="wall"] .poster .brand-apple img{height:36px}
+  [data-view="wall"] .poster .project-cover:after{background:linear-gradient(#09182b00 49%,#061129cf)}
+  [data-view="wall"] [data-campaign="velar-vr"] .credit{display:block}
+  [data-view="wall"] [data-campaign="velar-vr"] .client{max-width:40%;margin-bottom:16px}
+  [data-view="wall"] .triptych figcaption{padding-top:22px}
+  [data-view="wall"] [data-campaign="apple-arabic-localisation"] .project-cover{aspect-ratio:1.9;grid-template-columns:1fr 1.32fr 1fr}
+  [data-view="wall"] [data-campaign="apple-arabic-localisation"] figcaption{display:block}
+  [data-view="wall"] [data-campaign="apple-arabic-localisation"] .annotation{width:auto;margin-top:10px}
+  [data-view="wall"] .billboard .wall-print{display:flex;flex-direction:column;gap:clamp(23px,7vw,40px);padding:calc(1.6 * var(--gutter)) var(--gutter)}
+  [data-view="wall"] .billboard .project-cover{width:92%;margin-top:30%;aspect-ratio:1.87}
+  [data-view="wall"] .billboard figcaption{width:94%;position:static}
+  .billboard .outdoor-line{position:absolute;top:7%;left:10%;font-size:13.1vw;width:80%;text-align:center;line-height:1.35}
+  .billboard .outdoor-line:after{left:28%;width:55%;height:13%;bottom:-13%}
+  [data-view="wall"] .billboard .annotation{margin-top:6px;transform:none}
+  [data-view="index"] .wall-print{gap:14px}
+  [data-view="wall"] [data-campaign="apple-gaming"] .outdoor-line{font-size:min(6vw,34px)}
+  [data-view="index"] .client{display:none}
+  [data-view="index"] .credit{justify-content:start}
+  [data-view="index"] .credit h3{font-size:clamp(20px,5.7vw,28px)}
+  [data-view="index"] .print-role{font-size:12px}
+}
+@media(max-width:405px){
+  .work-section .section-top h2{font-size:12vw}
+  .section-top .view-options{gap:10px}
+  .view-options button{font-size:14px;gap:4px}
+  .view-options button svg{width:14px}
+}
+@media(max-width:350px){
+  .section-top .view-options{gap:11px}
+  .view-options button svg{display:none}
+}

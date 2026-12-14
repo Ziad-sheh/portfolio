@@ -20,29 +20,28 @@
   <link rel="preload" href="fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/caveat-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/dmsans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts.css?v=20261214-a">
-  <link rel="stylesheet" href="site.css?v=20261214-a">
-  <link rel="stylesheet" href="opening.css?v=20261214-a">
-  <link rel="stylesheet" href="collection.css?v=20261214-a">
-  <link rel="stylesheet" href="brands.css?v=20261214-a">
-  <link rel="stylesheet" href="localisation.css?v=20261214-a">
-  <link rel="stylesheet" href="lines.css?v=20261214-a">
-  <link rel="stylesheet" href="edition.css?v=20261214-a">
-  <script src="work-data.js?v=20261214-a" defer></script>
-  <script src="background-data.js?v=20261214-a" defer></script>
-  <script src="choices.js?v=20261214-a" defer></script>
-  <script src="personal-touches.js?v=20261214-a" defer></script>
-  <script src="bts-content.js?v=20261214-a" defer></script>
-  <script src="image-dimensions.js?v=20261214-a" defer></script>
-  <script src="brands.js?v=20261214-a" defer></script>
-  <script src="captions.js?v=20261214-a" defer></script>
-  <script src="lines-data.js?v=20261214-a" defer></script>
-  <script src="edition.js?v=20261214-a" defer></script>
-  <script src="details.js?v=20261214-a" defer></script>
-  <script src="panorama.js?v=20261214-a" defer></script>
-  <script src="studio.js?v=20261214-a" defer></script>
-  <script src="hero-deck.js?v=20261214-a" defer></script>
-  <script src="site.js?v=20261214-a" defer></script>
+  <link rel="stylesheet" href="fonts.css?v=20261214-b">
+  <link rel="stylesheet" href="site.css?v=20261214-b">
+  <link rel="stylesheet" href="opening.css?v=20261214-b">
+  <link rel="stylesheet" href="collection.css?v=20261214-b">
+  <link rel="stylesheet" href="brands.css?v=20261214-b">
+  <link rel="stylesheet" href="localisation.css?v=20261214-b">
+  <link rel="stylesheet" href="lines.css?v=20261214-b">
+  <link rel="stylesheet" href="edition.css?v=20261214-b">
+  <script src="work-data.js?v=20261214-b" defer></script>
+  <script src="background-data.js?v=20261214-b" defer></script>
+  <script src="choices.js?v=20261214-b" defer></script>
+  <script src="personal-touches.js?v=20261214-b" defer></script>
+  <script src="bts-content.js?v=20261214-b" defer></script>
+  <script src="image-dimensions.js?v=20261214-b" defer></script>
+  <script src="brands.js?v=20261214-b" defer></script>
+  <script src="captions.js?v=20261214-b" defer></script>
+  <script src="lines-data.js?v=20261214-b" defer></script>
+  <script src="edition.js?v=20261214-b" defer></script>
+  <script src="details.js?v=20261214-b" defer></script>
+  <script src="panorama.js?v=20261214-b" defer></script>
+  <script src="hero-deck.js?v=20261214-b" defer></script>
+  <script src="site.js?v=20261214-b" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#work">Skip to work</a>
@@ -53,8 +52,19 @@
   <main>
     <section class="opening" aria-label="Introduction">
       <div class="opening-stage">
-        <h1>Ziad<span class="name-stop">.</span></h1>
-        <p class="opening-line">I notice things.</p>
+        <h1 aria-label="Ziad.">Z<span class="letter-i">i<svg class="eyes" aria-hidden="true" viewBox="0 0 136 116" fill="none" stroke-linecap="round">
+          <path d="M31 23 17 9m38 6L54 4m25 14L88 5" stroke="#cf3c35" stroke-width="6"/>
+          <g class="look" stroke="currentColor" stroke-width="5" fill="#fffef4">
+            <path d="M10 62C13 39 29 25 48 26c22 1 29 19 27 40-3 24-18 43-39 42C16 107 6 88 10 62Z"/>
+            <path d="M69 61c5-25 21-39 39-35 19 4 25 24 20 46-5 23-20 39-39 36-18-2-25-23-20-47Z"/>
+            <g class="pupils" fill="currentColor" stroke="none">
+              <ellipse cx="43" cy="66" rx="15" ry="23" transform="rotate(10 43 66)"/>
+              <ellipse cx="98" cy="66" rx="15" ry="23" transform="rotate(10 98 66)"/>
+              <circle cx="48" cy="57" r="4.5" fill="white"/><circle cx="103" cy="57" r="4.5" fill="white"/>
+            </g>
+          </g>
+        </svg></span>ad<span class="name-stop">.</span></h1>
+        <p class="opening-line">I <span>notice</span> things.<svg class="pen-arrow" aria-hidden="true" viewBox="0 0 210 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 78C54 106 129 45 98 28 72 15 70 88 141 52c23-12 32-25 52-45m-32 7 35-10-3 34"/></svg></p>
         <div class="moment-stack">
           <div class="moment-deck">
             <figure class="moment-frame" data-slot="0">
@@ -64,7 +74,9 @@
               <figcaption>Apple · The Favourite Son</figcaption>
             </figure>
           </div>
-          <div class="deck-controls"><button id="next-moment" type="button" aria-label="Another moment" title="Another moment"><span aria-hidden="true">↻</span></button></div>
+          <div class="deck-controls">
+            <div class="negatives" role="group" aria-label="Choose a photograph"></div>
+            <button id="next-moment" type="button" aria-label="Another moment" title="Another moment"><span aria-hidden="true">↻</span></button></div>
           <span class="deck-status" role="status" aria-live="polite" aria-atomic="true"></span>
         </div>
       </div>
@@ -72,11 +84,16 @@
     </section>
     <div id="listening-room"></div>
     <section class="work-section" id="work" aria-labelledby="work-heading">
-      <div class="section-top"><h2 id="work-heading" tabindex="-1"><span class="hand">the</span> Work</h2><div><span class="collection-count"><a href="#studio">Personal experiments ↓</a></span></div></div>
-      <div class="work-invitation"><p class="hand">a few things I’ve helped make.</p><button type="button" id="surprise-project"><span class="mark mark-loop" aria-hidden="true"></span><span class="hand">Pick one for me</span><span aria-hidden="true">↗</span></button></div>
-      <div class="project-grid" id="project-grid"></div>
+      <div class="section-top">
+        <h2 id="work-heading" tabindex="-1"><span class="hand">the</span> Work</h2>
+        <div class="view-options" role="group" aria-label="Browse projects">
+          <button type="button" data-view="wall" aria-pressed="true" aria-controls="project-grid"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" d="M1 2h10v9H1zM13 2h6v6h-6zM1 13h10v5H1zM13 10h6v8h-6z"/></svg>Wall</button>
+          <button type="button" data-view="index" aria-pressed="false" aria-controls="project-grid"><svg aria-hidden="true" viewBox="0 0 20 20"><path stroke="currentColor" stroke-width="2.5" d="M1 4h18M1 10h18M1 16h18"/></svg>Index</button>
+        </div>
+        <div class="work-invitation"><button type="button" id="surprise-project"><span class="mark mark-loop" aria-hidden="true"></span><span class="hand">Pick one for me</span><span aria-hidden="true">↗</span></button></div>
+      </div>
+      <div class="project-grid" id="project-grid" data-view="wall"></div>
     </section>
-    <section class="studio" id="studio" aria-labelledby="studio-title"></section>
     <section class="about-section" id="about" aria-labelledby="about-heading">
       <div class="about-margin">
         <span class="hand">a bit about me</span>

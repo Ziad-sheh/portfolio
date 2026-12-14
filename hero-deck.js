@@ -23,6 +23,17 @@ window.createHeroDeck = function ({stack, moments, projects, open, play, pause, 
         ${focus ? '<button type="button" id="full-film">▶ &nbsp;Full film · 30s</button>' : ''}
       </figcaption></figure>`;
   }).join('');
+  const negatives = stack.querySelector('.negatives');
+  if (negatives) {
+    negatives.innerHTML = moments.map((choice,i) => `<button type="button" aria-label="Show ${escape(projects.get(choice.slug).title)}" data-print="${i}"><img src="${choice.image}" alt="" draggable="false"></button>`).join('');
+    negatives.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (button && !gesture) {
+        const selected = Number(button.dataset.print);
+        if (selected !== order[0]) shuffle(order[1] === selected ? -1 : 1, selected);
+      }
+    });
+  }
   const cards = [...deck.querySelectorAll('.moment-frame')];
   let order = cards.map((_, index) => index);
   let busy = false;
@@ -44,6 +55,9 @@ window.createHeroDeck = function ({stack, moments, projects, open, play, pause, 
 
   function applyOrder(nextOrder) {
     order = nextOrder;
+    negatives?.querySelectorAll('[data-print]').forEach((button,i) => {
+      button.setAttribute('aria-pressed',String(i === order[0]));
+    });
     order.forEach((index, slot) => {
       const card = cards[index];
       const button = card.querySelector('button');
@@ -66,13 +80,15 @@ window.createHeroDeck = function ({stack, moments, projects, open, play, pause, 
     return finished;
   }
 
-  async function shuffle(direction = -1) {
+  async function shuffle(direction = -1, selected = direction < 0 ? order[1] : order[2]) {
     if (busy) return;
     busy = true;
     nextButton.setAttribute('aria-disabled', 'true');
     deck.classList.add('is-shuffling');
     const front = cards[order[0]];
-    const nextOrder = [...order.slice(1), order[0]];
+    // The thumbnail order stays fixed, even after choosing a photo out of turn.
+    const nextOrder = cards.map((_,i) => (selected+i) % cards.length);
+    const outgoingSlot = nextOrder.indexOf(order[0]);
     const focusWasOnCard = front.contains(document.activeElement);
     const start = front.style.transform || positions[0];
     syncMedia();
@@ -80,18 +96,16 @@ window.createHeroDeck = function ({stack, moments, projects, open, play, pause, 
       if (canAnimate()) {
         const reach = `translate3d(${direction * 86}%, -14%, 0) rotate(${direction * 17}deg) scale(1.025)`;
         const advancing = order.slice(1).map((index, slot) => animate(cards[index], [
-          {transform: positions[slot + 1]}, {transform: positions[slot]},
+          {transform: positions[slot+1]}, {transform: positions[nextOrder.indexOf(index)]},
         ], {duration: 740, easing: 'cubic-bezier(.22,.7,.22,1)'}));
         await animate(front, [{transform: start}, {transform: reach}], {
           duration: 320, easing: 'cubic-bezier(.32,0,.4,1)',
         });
         // Change the order while the outgoing print is clear of its neighbours.
-        front.style.zIndex = '1';
-        cards[nextOrder[0]].style.zIndex = '3';
-        cards[nextOrder[1]].style.zIndex = '2';
+        nextOrder.forEach((index,slot)=>{cards[index].style.zIndex = String(3-slot);});
         await Promise.all([
           ...advancing,
-          animate(front, [{transform: reach}, {transform: positions[2]}], {
+          animate(front, [{transform: reach}, {transform: positions[outgoingSlot]}], {
             duration: 420, easing: 'cubic-bezier(.16,.78,.24,1)',
           }),
         ]);

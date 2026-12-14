@@ -2,7 +2,7 @@
 
 Live site: https://ziad-sheh.github.io/portfolio/
 
-The opening lets visitors change focus in The Favourite Son, hear one exchange from Health in English and Arabic, then explore a wall of 17 campaigns and the Across markets collection. That collection opens two further pages for iPhone 18 Pro and Health. The three Off the brief studies are new personal concepts for editorial review. They are separate from the client work.
+The opening lets visitors change focus in The Favourite Son, hear one exchange from Health in English and Arabic, then explore a wall of 17 campaigns and the Across markets collection. That collection opens two further pages for iPhone 18 Pro and Health. The same 18 entries can also be browsed in a compact index.
 
 ## Local review
 
@@ -13,7 +13,7 @@ On macOS, double-click `scripts/Preview.command` in Finder. It checks the local 
 - `index.html`: opening, navigation, portrait, About and contact.
 - `work-data.js` retains the approved campaign data, role statements, films, credits and sources. `edition.js` contains the shorter introductions, first-person copy, stories and notes displayed to visitors.
 - `details.js` and `panorama.js` control the campaign interactions. `bash scripts/prepare-details.sh` rebuilds the short clips, stills and panoramic films with FFmpeg from the source campaign films. The [v360 filter](https://ffmpeg.org/ffmpeg-filters.html#v360) unwraps the equi-angular cubemaps before browser playback.
-- `studio.js` contains the personal studies. `edition.css` styles the opening, work, campaign interactions and studies.
+- `edition.css` styles the opening, the listening room and the campaign interactions.
 - `node scripts/share-pages.cjs` regenerates the twenty project entry pages and image cards from the current campaign data, edition, covers and `scripts/project-card.html`. Run it after editing the intros, roles in the prose, notes, titles or covers. The generator and browser checks need Playwright available to Node and Google Chrome installed.
 - `choices.js`: project cover images, preview clips and featured case films. Projects with a `parent` appear inside their collection, not on the homepage.
 - `personal-touches.js`: project arrangements, handwritten notes and selected film moments.
@@ -22,13 +22,13 @@ On macOS, double-click `scripts/Preview.command` in Finder. It checks the local 
 - `background-data.js`: approved professional background, experience and education.
 - `site.js` / `site.css`: shared interaction and responsive design.
 - `brands.js` / `brands.css` / `brands/`: official brand marks, their accessible labels and optical sizing; source URLs are retained in `LICENSES.md`.
-- `hero-deck.js` / `opening.css`: the three-card photo stack, drag and keyboard shuffle, and opening layout.
-- `collection.css`: the studio wall (print and sticky-note rhythm lives in `WALL` in `site.js`; it is fixed so nothing reshuffles), the paper frames used by the Across markets overview, hover/focus movement and the invitation circle.
+- `hero-deck.js` / `opening.css`: the illustrated wordmark, the three-card photo stack, the filmstrip selector, swipe and keyboard controls.
+- `collection.css`: the campaign wall and index. `WALL` in `site.js` sets the treatment of each project, including the large film posters, Arabic billboards, archival prints and triptychs. Both views use the order from `choices.js`.
 - `localisation.css`: collection cards, campaign stories, accessible language controls and social reference gallery.
 - `image-dimensions.js`: intrinsic media dimensions that reserve layout space while images load.
 - `assets/`: original portfolio web media. `media/`: selected cover frames, short previews, portrait and BTS derivatives.
 - `fonts/`, `fonts.css`, `marks/`: local fonts and hand-drawn accents; licence files are retained.
-- `scripts/share-card.html`: source for `media/share-card.jpg`, the 1200×630 link preview. If the opening line changes, re-render it with headless Chrome from the local preview server (`?frame=pay` gives the Tap. Ride. Done. alternative).
+- `scripts/share-card.html`: source for `media/share-card.jpg`, the 1200×630 link preview. Run `node scripts/share-pages.cjs --home` to render just the homepage card with the current wordmark and opening line.
 
 Keep campaign facts in `work-data.js`. New editorial readings should not introduce unconfirmed personal credits, production identities or outcome claims. The visible portrait includes the requested subtle smile edit; original personal files remain outside this public site.
 

@@ -50,6 +50,16 @@ async function generate(){
   const browser = await chromium.launch({channel:'chrome'});
   try {
     const page=await browser.newPage({viewport:{width:1200,height:630}});
+    await page.goto(pathToFileURL(path.join(__dirname,'share-card.html')).href);
+    await page.evaluate(async html=>{
+      const home = new DOMParser().parseFromString(html,'text/html');
+      document.querySelector('h1').replaceWith(home.querySelector('.opening h1'));
+      document.querySelector('.line').innerHTML=home.querySelector('.opening-line').innerHTML;
+      await Promise.all(Array.from(document.images, image=>image.decode()));
+      await document.fonts.ready;
+    },fs.readFileSync('index.html','utf8'));
+    await page.screenshot({path:'media/share-card.jpg',quality:92});
+    if (process.argv.includes('--home')) return;
     await page.goto(pathToFileURL(path.join(__dirname,'project-card.html')).href);
     for (const project of window.PORTFOLIO_PROJECTS) {
       const {slug,title,client}=project;

@@ -62,6 +62,24 @@ const heroDeck = window.createHeroDeck({
 });
 function syncHero() { heroDeck.sync(); }
 
+// The two eyes on the i follow the pointer on the opening page only.
+const eyes = document.querySelector('.eyes');
+let gazeFrame = 0;
+function lookAt(event) {
+  if (!heroVisible || !motionAllowed() || document.querySelector('dialog[open]')) return;
+  if (gazeFrame) cancelAnimationFrame(gazeFrame);
+  gazeFrame = requestAnimationFrame(() => {
+    const bounds = eyes.getBoundingClientRect();
+    const x = event.clientX - bounds.x - bounds.width/2;
+    const y = event.clientY - bounds.y - bounds.height*.58;
+    const distance = Math.max(90, Math.hypot(x,y));
+    eyes.style.setProperty('--gaze', `translate(${x/distance*12}px,${y/distance*11}px)`);
+    gazeFrame = 0;
+  });
+}
+document.addEventListener('pointermove',event=>{ if(event.pointerType==='mouse') lookAt(event); });
+document.addEventListener('pointerdown',lookAt,{passive:true});
+
 new IntersectionObserver(entries => {heroVisible = entries[0].isIntersecting; syncHero();}, {threshold: 0.2}).observe(document.querySelector('.moment-stack'));
 document.addEventListener('visibilitychange', () => {if (document.hidden) document.querySelectorAll('video').forEach(pausePreview); syncHero();});
 reducedMotion.addEventListener('change', () => {motionPaused = reducedMotion.matches; syncMotionButton(); syncHero(); if (motionPaused) document.querySelectorAll('.project-cover video').forEach(pausePreview);});
@@ -73,20 +91,36 @@ document.querySelector('#motion-toggle').addEventListener('click', () => {
 });
 syncMotionButton();
 
-// The work as a studio wall: prints in mixed sizes, each with a handwritten sticky note.
-// The rhythm follows the order (each row of spans adds up to 12) and is fixed, so nothing reshuffles.
+// Layout follows the approved sequence in choices.js. The index reuses these
+// same elements so a change of view never reloads a player or changes the order.
 const WALL = {
-  span: [6, 3, 3, 4, 4, 4, 5, 7, 3, 5, 4, 6, 6, 4, 3, 5, 6, 6],
-  turn: [-2, 1.6, -1.2, 2.2, -1.8, 1, -1.4, 1.8, -2.2, 1.2, -1, 2, -1.6, 1.4, -2, 1.1, -1.3, 1.7],
-  drop: [0, 34, 12, 0, 40, 16, 8, 0, 36, 10, 30, 0, 22, 6, 38, 14, 0, 26],
-  side: ['r', 'l', 'r', 'r', 'l', 'r', 'l', 'r', 'l', 'r', 'r', 'l', 'r', 'l', 'r', 'r', 'l', 'r'],
-  overlap: [-30, -14, -38, -20, -26, -12, -34, -18, -40, -24, -16, -30, -22, -36, -14, -28, -20, -32],
-  nudge: [0, 14, -10, 18, -14, 8, -6, 12, -18, 6, 16, -8, 10, -12, 4, -16, 12, -4],
-  tilt: [2, -3, 4, -2, 3, -4, 2, -3, 5, -2, 3, -4, 2, -3, 4, -2, 3, -3],
-  width: [88, 82, 90, 84, 86, 80, 88, 84, 90, 82, 86, 84, 88, 80, 86, 90, 84, 88],
-  paper: ['y', 'p', 'y', 'b', 'y', 'y', 'p', 'y', 'b', 'y', 'p', 'y', 'y', 'b', 'p', 'y', 'y', 'b'],
-  fix: ['pin', 'tape', '', 'tape', 'pin', '', 'pin', '', 'tape', 'pin', '', 'tape', '', 'pin', 'tape', '', 'pin', 'tape'],
+  'apple-relax-saudi':        ['poster', 12],
+  'apple-across-markets':     ['print', 5, -2.5],
+  'apple-switchers':          ['triptych', 7, 1.5],
+  'apple-snaptacular':        ['billboard', 12, 2],
+  'lr-journey-rediscovery':   ['archive', 7, -2],
+  'apple-pay-riyadh':         ['print', 5, 3],
+  'lvqr-stayhome':            ['print', 5, -2],
+  'apple-watch-saudi':        ['plate', 7],
+  'apple-ipad-musical':       ['print', 5, 2.5],
+  'apple-gaming':             ['plate', 7],
+  'apple-arabic-localisation':['triptych', 12, -1],
+  'velar-vr':                 ['poster', 12],
+  'lr-land-of':               ['plate', 7],
+  'lr-ramadan-2019':          ['print', 5, 2],
+  'rrs-life-simple':          ['print', 5, -2.5],
+  'lr-ready-more':            ['plate', 7],
+  'fab-heartbeat':            ['plate', 7],
+  'cn-gumball':               ['print', 5, 3],
 };
+const companionFrames = {
+  'apple-switchers': ['assets/img/apple-switchers-khaled.jpg','assets/img/apple-switchers-ziad.jpg'],
+  'apple-arabic-localisation': ['assets/img/apple-waiting-room.jpg','assets/img/apple-ultra.jpg'],
+  'lr-journey-rediscovery': ['media/details/road.jpg'],
+};
+function extraFrames(slug) {
+  return (companionFrames[slug]||[]).map(src=>`<img class="companion" loading="lazy" alt="" src="${src}" ${imageSize(src)}>`).join('');
+}
 
 // The little film and its neighbouring stills are from the same project.
 function strip(index) {
@@ -114,35 +148,72 @@ function renderGrid() {
   document.querySelectorAll('.project-cover video').forEach(pausePreview);
   grid.innerHTML = `<div class="wall-grid">${choices.map((choice, index) => {
     const project = projects.get(choice.slug);
-    const at = key => WALL[key][index % WALL[key].length];
+    const [layout,span,turn=0] = WALL[choice.slug];
+    const line = window.PORTFOLIO_LINES.find(item=>item.slug===choice.slug);
     const image = choice.gridImage || choice.image;
     const clip = choice.gridClip || choice.clip;
     const after = {2:0,5:1,7:2}[index];
-    const style = `--span:${at('span')};--tablet-span:${at('span') >= 7 ? 6 : 3};--turn:${at('turn')}deg;--drop:${at('drop')}px;--overlap:${at('overlap')}px;--nudge:${at('nudge')}px;--tilt:${at('tilt')}deg;--sticky-width:${at('width')}%`;
-    return `<article class="project-card wall-card${at('span') >= 6 ? ' is-big' : ''}" data-campaign="${choice.slug}" style="${style}">
+    return `<article class="project-card wall-card ${layout}" data-campaign="${choice.slug}" style="--span:${span};--turn:${turn}deg">
       <figure class="wall-print">
         <button type="button" class="project-cover" data-project="${choice.slug}" aria-label="Open ${escapeHtml(project.title)}" style="--cover-position:${choice.gridPosition || choice.position};--cover-scale:${choice.gridScale || 1};--cover-origin:${choice.gridOrigin || '50% 50%'}">
-          <img src="${image}" alt="${escapeHtml(choice.gridAlt || choice.alt)}" ${imageSize(image)} loading="lazy">
+          <img class="key-frame" src="${image}" alt="${escapeHtml(choice.gridAlt || choice.alt)}" ${imageSize(image)} loading="lazy">
+          ${extraFrames(choice.slug)}
           ${clip ? `<video data-preview src="${clip}" loop muted playsinline preload="none" aria-hidden="true"></video>` : ''}
           <span class="open-hint">Take a look ↗</span>
         </button>
-        <figcaption><span class="client">${window.portfolioBrandMarkup(project.client)}</span>
-          <div><h3><button type="button" data-project="${choice.slug}">${escapeHtml(project.title)}</button></h3>
-          <p class="print-role">${escapeHtml(project.role)}</p></div></figcaption>
+        <figcaption>
+          ${line ? `<span class="outdoor-line" lang="ar" dir="rtl">${escapeHtml(line.line)}</span>` : ''}
+          <div class="credit">
+            <span class="client">${window.portfolioBrandMarkup(project.client)}</span>
+            <div><h3><button type="button" data-project="${choice.slug}">${escapeHtml(project.title)}</button></h3>
+            <p class="print-role">${escapeHtml(project.role)}</p></div>
+          </div>
+          <p class="annotation hand">${escapeHtml(edition[project.slug].note)}</p>
+        </figcaption>
       </figure>
-      <p class="sticky sticky-${at('side')} paper-${at('paper')}${at('fix') ? ` fix-${at('fix')}` : ''}">${escapeHtml(edition[project.slug].note)}</p>
     </article>${after === undefined ? '' : strip(after)}`;
   }).join('')}</div>`;
   grid.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click', () => openCase(button.dataset.project, button)));
   grid.querySelectorAll('.project-cover').forEach(button => {
     const video = button.querySelector('video');
     if (!video) return;
-    button.addEventListener('pointerenter', () => playPreview(video));
+    button.addEventListener('pointerenter', e => { if (e.pointerType==='mouse') playPreview(video); });
     button.addEventListener('pointerleave', () => pausePreview(video));
     button.addEventListener('focus', () => playPreview(video));
     button.addEventListener('blur', () => pausePreview(video));
   });
+  // On phones, let two prints play through once when they settle into view.
+  // Leave sound, user playback and the compact index alone.
+  if (window.matchMedia('(hover: none)').matches && !navigator.connection?.saveData) {
+    const timers = new WeakMap();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const clip = entry.target;
+        clearTimeout(timers.get(clip));
+        if (entry.intersectionRatio < .65) {
+          pausePreview(clip);
+          continue;
+        }
+        timers.set(clip,setTimeout(()=>{
+          if (grid.dataset.view !== 'wall' || !motionAllowed()) return;
+          if ([...document.querySelectorAll('video')].some(v=>!v.paused && !v.muted)) return;
+          clip.loop = false;
+          clip.addEventListener('ended',()=>pausePreview(clip),{once:true});
+          playPreview(clip);
+          observer.unobserve(clip);
+        },380));
+      }
+    },{threshold:[0,.65]});
+    grid.querySelectorAll('.poster video,[data-campaign="apple-pay-riyadh"] video').forEach(v=>observer.observe(v));
+  }
 }
+
+const viewButtons = document.querySelectorAll('.view-options button');
+viewButtons.forEach(button=>button.addEventListener('click',()=>{
+  grid.querySelectorAll('video').forEach(pausePreview);
+  grid.dataset.view = button.dataset.view;
+  viewButtons.forEach(item=>item.setAttribute('aria-pressed', String(item===button)));
+}));
 
 document.querySelector('#surprise-project').addEventListener('click', event => {
   // Refill after every project has had a turn, rather than repeating one by chance.
@@ -371,10 +442,10 @@ function caseMarkup(project, choice) {
   const lineBlock = line ? `<section class="case-section case-copy case-line"><h3>The line</h3><div><p class="case-line-text"${line.lang === 'ar' ? ' lang="ar" dir="rtl"' : ''}>${line.line.split('\n').map(escapeHtml).join('<br>')}</p>${word}<dl class="case-line-decode">${line.decode.map(([term, detail]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(detail)}</dd></div>`).join('')}</dl></div></section>` : '';
   const backLabel = project.parent ? `Back to ${projects.get(project.parent).title} ↖` : 'Back to work ↖';
   const nextLink = project.layout === 'collection' ? '<button type="button" data-next>Next project →</button>' : `<button class="next-story" type="button" data-next aria-label="Next project: ${escapeHtml(nextProject.title)}"><span><span class="hand">one more?</span><strong>${escapeHtml(nextProject.title)} ↗</strong></span><img src="${next.image}" alt="" ${imageSize(next.image)} loading="lazy" style="object-position:${next.position}"></button>`;
-  return `<header class="case-head"><div class="case-title-group"><p class="case-sidenote hand">${escapeHtml(touch.chapter)}</p><h2 id="case-title" tabindex="-1">${escapeHtml(project.title)}</h2>
+  return `<div class="case-front"><header class="case-head"><div class="case-title-group"><p class="case-sidenote hand">${escapeHtml(touch.chapter)}</p><h2 id="case-title" tabindex="-1">${escapeHtml(project.title)}</h2>
     <div class="share-tools"><button class="copy-project" type="button">Copy project link</button>
     <button type="button" data-contact-open>Say hello ↗</button><input readonly hidden aria-label="Project link"></div>
-    </div><div><p class="case-deck">${escapeHtml(copy.lead)}</p><p class="my-part">${escapeHtml(copy.part)}</p><div class="case-facts"><p class="case-role">My role<strong>${escapeHtml(project.role || '')}</strong></p>${(project.meta || []).map(meta=>`<p class="case-role">${escapeHtml(meta.label)}<strong>${escapeHtml(meta.value === 'EU · CEMEA · Wider EMEA' ? 'Europe, Middle East & Africa' : meta.value)}</strong></p>`).join('')}</div>${behindTheScenes[project.slug] && !isSwitchers ? '<button class="bts-jump" type="button" data-bts-jump>Behind the scenes ↓</button>' : ''}</div></header>${hero}${lineBlock}${special}${extraPrimary}${story}<div class="case-end"><button type="button" data-back>${escapeHtml(backLabel)}</button>${nextLink}</div>`;
+    </div><div class="case-overview"><p class="case-deck">${escapeHtml(copy.lead)}</p><p class="my-part">${escapeHtml(copy.part)}</p><div class="case-facts"><p class="case-role">My role<strong>${escapeHtml(project.role || '')}</strong></p>${(project.meta || []).map(meta=>`<p class="case-role">${escapeHtml(meta.label)}<strong>${escapeHtml(meta.value === 'EU · CEMEA · Wider EMEA' ? 'Europe, Middle East & Africa' : meta.value)}</strong></p>`).join('')}</div>${behindTheScenes[project.slug] && !isSwitchers ? '<button class="bts-jump" type="button" data-bts-jump>Behind the scenes ↓</button>' : ''}</div></header>${hero}</div>${lineBlock}${special}${extraPrimary}${story}<div class="case-end"><button type="button" data-back>${escapeHtml(backLabel)}</button>${nextLink}</div>`;
 }
 
 async function openCase(slug, target, updateUrl = true) {
@@ -402,6 +473,8 @@ async function openCase(slug, target, updateUrl = true) {
     if (thumb) thumb.style.viewTransitionName = '';
     caseLifetime?.abort();
     caseLifetime = new AbortController();
+    caseDialog.dataset.campaignStyle = WALL[slug]?.[0] || 'print';
+    caseDialog.dataset.slug = slug;
     document.querySelector('#case-content').innerHTML = caseMarkup(project, choice);
     document.querySelector('#case-client').innerHTML = window.portfolioBrandMarkup(project.client);
     document.querySelector('#case-close').textContent = project.parent ? `← ${projects.get(project.parent).title}` : '← Back to work';
