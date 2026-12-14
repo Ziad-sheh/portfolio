@@ -53,8 +53,9 @@ async function generate(){
     await page.goto(pathToFileURL(path.join(__dirname,'share-card.html')).href);
     await page.evaluate(async html=>{
       const home = new DOMParser().parseFromString(html,'text/html');
-      document.querySelector('h1').replaceWith(home.querySelector('.opening h1'));
-      document.querySelector('.line').innerHTML=home.querySelector('.signature .hand').innerHTML;
+      const name = home.querySelector('.opening h1');
+      name.querySelector('.name-stop').before(document.createElement('br'), 'Shehade');
+      document.querySelector('.autograph').append(name, home.querySelector('.autograph .hand'));
       await Promise.all(Array.from(document.images, image=>image.decode()));
       await document.fonts.ready;
     },fs.readFileSync('index.html','utf8'));

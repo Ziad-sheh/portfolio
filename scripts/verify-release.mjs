@@ -13,7 +13,7 @@ const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 const exists = relative => fs.existsSync(path.join(root, relative));
 const entryFiles = ['index.html', 'work.html', 'about.html'];
 const dataFiles = ['work-data.js', 'background-data.js', 'choices.js', 'personal-touches.js', 'bts-content.js', 'image-dimensions.js', 'brands.js', 'captions.js', 'lines-data.js', 'edition.js', 'details.js'];
-const stylesheetFiles = ['site.css', 'fonts.css', 'opening.css', 'collection.css', 'brands.css', 'localisation.css', 'lines.css', 'edition.css', 'cinema.css'];
+const stylesheetFiles = ['site.css', 'fonts.css', 'opening.css', 'collection.css', 'brands.css', 'localisation.css', 'lines.css', 'edition.css', 'cinema.css', 'portrait.css'];
 const runtimeFiles = [...entryFiles, ...dataFiles, ...stylesheetFiles, 'panorama.js', 'site.js', 'hero-deck.js', 'cinema.js', 'legacy-route.js', 'favicon.svg', 'robots.txt', 'sitemap.xml'];
 const allFiles = [];
 

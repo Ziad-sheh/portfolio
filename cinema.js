@@ -1,30 +1,37 @@
 // Each chapter is four seconds. The marks use the 1280 × 720 coordinates of
 // the companion still, so they stay on the subject when a phone crops the film.
 window.createCinema = function ({projects, openCase, motionAllowed}) {
-  if (new URLSearchParams(location.search).get('v') === 'ink') return;
+  const version = new URLSearchParams(location.search).get('v');
+  if (version === 'ink') return;
+  const portrait = version !== 'cut';
   const scenes = [
     {
       slug:'apple-relax-saudi', film:'Steady Steps',
+      part:'I wrote the scripts and led the team from the brief to the shoot.',
       note:'She wobbles.\nThe shot doesn’t.',
       marks:'M650 148C596 119 541 166 543 221S574 310 621 298C688 280 683 167 632 150Q611 144 596 152 M502 173l-39-21 M534 126l-27-42 M568 113l-5-42',
     },
     {
       slug:'apple-watch-saudi',
+      part:'I wrote a day in Saudi Arabia, one wrist at a time.',
       note:'For a second, you’re\ncatching your breath too.',
       marks:'M572 484Q628 503 700 474M575 504Q639 527 703 492 M722 455l48 8 M716 425l49-7 M722 476l25 17',
     },
     {
       slug:'lr-land-of',
+      part:'I helped turn the drivers’ stories into a script.',
       note:'Land Rover turned 70.\nThese still go to work.',
       marks:'M742 384C716 332 604 338 581 402S616 546 696 535C771 525 802 380 711 364 M755 363l34-51 M785 379l57-38 M802 404l37-3',
     },
     {
       slug:'fab-heartbeat',
+      part:'I worked on the idea and script. The race gave us our rhythm.',
       note:'The band and the engine\nplay the same beat.',
       marks:'M522 228l-20-41 M564 218l15-50 M596 226l37-41',
     },
     {
       slug:'apple-switchers',
+      part:'I led the team through casting, interviews and the edit.',
       note:'We animated her face.\nWe kept her voice.',
       marks:'M729 334C664 320 662 399 719 408C771 414 791 337 707 333 M791 340l44-28 M797 369l46 4 M786 397l27 21',
     },
@@ -50,10 +57,22 @@ window.createCinema = function ({projects, openCase, motionAllowed}) {
 
   // Use the same heading and career information in both versions of the page.
   document.body.classList.add('cut');
-  document.querySelector('meta[name="theme-color"]').content = '#110f1c';
+
   const heading = document.querySelector('.opening h1');
   heading.setAttribute('aria-label', 'Ziad Shehade');
-  q('.signature').prepend(heading);
+  if (portrait) {
+    document.body.classList.add('portrait');
+    document.querySelector('#intro').hidden = false;
+    heading.querySelector('.name-stop').before(document.createElement('br'), 'Shehade');
+    document.querySelector('.autograph').prepend(heading);
+    q('.film-thought').hidden = false;
+    q('.signature .hand').hidden = true;
+    document.querySelector('.print-story').hidden = false;
+    bindPortrait();
+  } else {
+    document.querySelector('meta[name="theme-color"]').content = '#110f1c';
+    q('.signature').prepend(heading);
+  }
   document.querySelector('#prints').setAttribute('aria-label','Photographs');
   document.querySelector('.print-copy').hidden = false;
   root.hidden = false;
@@ -81,6 +100,7 @@ window.createCinema = function ({projects, openCase, motionAllowed}) {
     projectLink.setAttribute('aria-label', 'Open ' + project.title + ' by ' + project.client);
     q('.pencil path').setAttribute('d', scene.marks);
     observation.textContent = scene.note;
+    if (portrait) q('.film-thought').textContent = scene.part;
     strip.style.setProperty('--progress', '0');
   }
 
@@ -205,7 +225,15 @@ window.createCinema = function ({projects, openCase, motionAllowed}) {
     }
     return cover;
   }
-  return {sync, caseCover};
+  // A direct play gesture can start the reel even when automatic motion is off.
+  document.querySelector('.watch-cut').addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    paused = false;
+    visible = true;
+    if (reading) setNotes(false);
+    else sync();
+  });
+  return {sync, caseCover, portrait};
 };
 
 // Match each print with its own setup, including after drag or keyboard selection.
@@ -215,7 +243,38 @@ window.showPrintIntro = function (slug) {
     'apple-switchers':['A perfect\nday.', 'Until she saw the photos.'],
     'lr-journey-rediscovery':['Two\nengineers.', 'One brought a camera.'],
   };
+  const stories = {
+    'apple-relax-saudi':'I wrote a change of heart into the script. We gave Dad a way to do it with one tap. Try it on the photo.',
+    'apple-switchers':'We spoke to people twice. The second time, we got the details. I worked with the animators to put those real voices behind Memoji faces.',
+    'lr-journey-rediscovery':'I worked on the script and helped choose the music. Robin Webb supplied something we couldn’t shoot again. The Emirates in the sixties.',
+  };
+  document.querySelector('.print-story').textContent = stories[slug];
   const [heading, aside] = lines[slug];
   document.querySelector('.print-copy h2').textContent = heading;
   document.querySelector('.print-copy p').textContent = aside;
 };
+
+function bindPortrait() {
+  const photo = document.querySelector('#turn-print');
+  const [portrait, shoot] = photo.querySelectorAll('img');
+  photo.addEventListener('click', () => {
+    const onSet = photo.getAttribute('aria-pressed') !== 'true';
+    photo.setAttribute('aria-pressed', String(onSet));
+    photo.setAttribute('aria-label', onSet ? 'Return to my portrait' : 'See me on set');
+    portrait.setAttribute('aria-hidden', String(onSet));
+    shoot.setAttribute('aria-hidden', String(!onSet));
+    photo.querySelector('.photo-caption').textContent = onSet ? 'Me at work.' : 'My work photo.';
+    photo.querySelector('.turn-cue span').textContent = onSet ? 'Portrait' : 'On set';
+  });
+
+  const credits = document.querySelector('.opening-bottom > p');
+  credits.textContent = 'For this next scene, I directed the Arabic dub.';
+  const about = document.querySelector('#about');
+  about.querySelector('#about-heading').textContent = 'Still a copywriter.';
+  about.querySelectorAll('.about-copy > p').forEach(line => line.hidden = true);
+  about.querySelector('.career-story').hidden = false;
+  const group = window.BEHIND_THE_SCENES['apple-relax-saudi'].images[2];
+  const print = about.querySelector('.portrait-print');
+  Object.assign(print.querySelector('img'), group);
+  print.querySelector('figcaption').textContent = 'On the Relax shoot.';
+}

@@ -1,0 +1,187 @@
+/* The introduction is one spread. The portrait turns over to a day on set. */
+.portrait .masthead {
+  position:relative; align-items:center; color:var(--blue); max-width:calc(1500px + var(--gutter) * 2);
+  margin:auto; padding:clamp(18px,3.5svh,44px) var(--gutter) 0;
+}
+.portrait .masthead .hello-top:after { background:var(--pencil); }
+.portrait .masthead :focus-visible { outline-color:var(--blue); }
+#intro { color:var(--blue); overflow:clip; padding:0 var(--gutter); }
+.intro-inner {
+  max-width:1500px; margin:auto;
+  display:grid; grid-template-columns:55% 40%; justify-content:space-between; align-content:center;
+  padding-block:clamp(55px,8svh,118px) clamp(66px,9svh,128px);
+  min-height:clamp(620px,calc(95svh - 80px),1050px);
+}
+.autograph { width:fit-content; position:relative; }
+.autograph h1 {
+  margin:0 0 0 -.052em; color:var(--blue); font:800 min(12.65vw,21svh,205px)/.83 var(--display);
+  letter-spacing:-.082em;
+}
+.autograph .name-stop { color:var(--pencil); }
+.autograph .hand {
+  position:absolute; top:11%; left:62%; font-size:min(3.75vw,6.2svh,61px); color:var(--red);
+  transform:rotate(-7deg); white-space:nowrap; line-height:1; letter-spacing:-.038em;
+}
+.autograph .hand svg { width:1.7em; position:absolute; left:68%; top:112%; transform:rotate(25deg); }
+.intro-bio {
+  margin-block:clamp(22px,3.8svh,50px) clamp(20px,3.5svh,44px);
+  max-width:42ch; font-size:clamp(18px,1.58vw,26px); letter-spacing:-.025em;
+}
+.intro-bio p { line-height:1.35; text-wrap:balance; }
+.intro-bio p + p { margin-top:.55em; }
+:is(.intro-bio,.career-story) a {
+  color:inherit; display:inline; border:0; margin:0; padding:0;
+  text-decoration:underline; text-decoration-color:var(--pencil); text-underline-offset:.16em; text-decoration-thickness:.09em;
+}
+:is(.intro-bio,.career-story) a:hover { color:var(--red); }
+.work-photo {
+  grid-area:1/2/4/3; display:grid; place-items:center;
+  perspective:1200px; padding-right:7%;
+}
+#turn-print {
+  position:relative; display:grid; grid-template-columns:1fr auto; align-items:center; text-align:left;
+  width:min(100%,55svh,575px); padding:2.7% 2.7% 0;
+  color:var(--ink); background:#fffefa;
+  box-shadow:0 3px 4px #38290d21,0 15px 35px #3a280d22; transform:rotate(4deg);
+  transition:transform .5s cubic-bezier(.18,.78,.25,1);
+}
+#turn-print::before {
+  content:""; position:absolute; z-index:1; width:36%; height:8%; top:-4%; left:34%; transform:rotate(-9deg);
+  background:var(--paper),linear-gradient(90deg,#ffd729e5,#ffdf61ea 62%,#ffd332e5);
+  clip-path:polygon(1% 0%,100% 1%,98% 16%,100% 31%,98% 49%,100% 64%,98% 82%,99% 100%,0 100%,2% 77%,0% 58%,2% 33%,0 18%);
+}
+.photo-pair { grid-column:1/-1; display:grid; aspect-ratio: .91; width:100%; overflow:hidden; }
+.photo-pair img { grid-area:1/1; width:100%; height:100%; min-height:0; object-fit:cover; object-position:center 27%; transition:opacity 270ms; }
+.photo-pair img:nth-child(2) { object-position:center 50%; }
+.photo-pair img[aria-hidden=true] { opacity:0; }
+#turn-print[aria-pressed=true] { transform:rotate(-3deg); }
+.photo-caption { font-size:clamp(28px,min(3.2vw,5svh),52px); line-height:1; letter-spacing:-.04em; padding:.37em 0 .46em .14em; }
+.turn-cue { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 7px; color:var(--blue); font-size:clamp(14px,1.2vw,20px); font-weight:600; }
+.turn-cue svg { transition:transform .4s; }
+#turn-print[aria-pressed=true] .turn-cue svg { transform:rotate(180deg); }
+#turn-print:hover .turn-cue { color:var(--red); }
+.intro-links { display:flex; align-items:center; gap:clamp(24px,3.2vw,54px); }
+.watch-cut {
+  display:flex; width:fit-content; align-items:center; gap:14px;
+  font:600 clamp(18px,1.55vw,26px)/1.1 var(--display); letter-spacing:-.035em;
+}
+.watch-cut small { display:block; font:400 clamp(13px,1vw,17px)/1.3 var(--body); letter-spacing:normal; margin-top:3px; }
+.reel-preview { width:clamp(87px,7.4vw,130px); position:relative; display:grid; place-items:center; transform:rotate(-3deg); }
+.reel-preview img { width:100%; height:auto; grid-area:1/1; }
+.reel-preview svg { position:absolute; width:36%; height:auto; aspect-ratio:1; box-sizing:border-box; color:white; padding:8% 8% 8% 10%; background:#121025b8; border:1px solid #fff9; border-radius:50%; }
+.watch-cut:hover svg { background:var(--blue); }
+.intro-links button { min-height:44px; font-weight:500; font-size:clamp(15px,1.12vw,19px); }
+.intro-links :is(button,a):hover { color:var(--red); }
+
+/* Give the film back to the person describing the decision. */
+.portrait #cinema { scroll-margin-top:-28px; }
+.portrait .signature { max-width:36vw; }
+.film-thought {
+  font:600 min(4.25vw,8.4svh,78px)/1 var(--display);
+  letter-spacing:-.055em; text-wrap:balance; margin-bottom:.55em;
+}
+.portrait .cinema-copy { grid-template-rows:min(24vw,48svh) auto; align-items:end; }
+.portrait .cinema-copy :is(.signature,.observation) { align-self:end; }
+.print-copy .print-story { margin:clamp(28px,4vw,58px) 0 0; max-width:36ch; transform:none; color:var(--blue); font:400 clamp(17px,1.6vw,24px)/1.42 var(--body); letter-spacing:-.02em; }
+.portrait #about .about-copy { padding-top:0; }
+.portrait #about .portrait-print img { aspect-ratio:3/4; }
+.portrait #about .about-margin { align-self:start; }
+.portrait .career-story p { text-wrap:pretty; }
+@media(min-width:761px) and (max-aspect-ratio:11/10) {
+  .intro-inner { min-height:auto; padding-block:10svh; grid-template-columns:52% 44%; }
+  .work-photo { padding-right:2%; }
+  .autograph h1 { font-size:12vw; }
+  .intro-bio { font-size:clamp(18px,2.18vw,24px); }
+  .intro-links { gap:18px; }
+  .watch-cut { gap:10px; }
+  .reel-preview { width:75px; }
+  .intro-links button { font-size:14px; }
+}
+@media(max-aspect-ratio:11/10) {
+  .portrait .signature { max-width:100%; }
+  .film-thought { font-size:min(7.4vw,4svh); line-height:1.04; margin:0 0 calc(54px + 1.5vw); }
+  .portrait .cinema-copy #notes { left:0; right:auto; }
+  .portrait .observation { margin-bottom:calc(62px + 4vw); }
+}
+@media(max-width:760px) {
+  .portrait .masthead { padding-top:19px; }
+  .intro-inner { grid-template-columns:minmax(0,1fr); padding:clamp(35px,6svh,70px) 0 38px; min-height:auto; max-width:520px; }
+  .autograph h1 { font-size:min(21.36vw,126px); }
+  .autograph .hand { font-size:min(6.4vw,38px); }
+  .work-photo { grid-area:2/1; padding:0; margin-block:clamp(28px,4.6svh,52px) clamp(2px,1.2svh,14px); }
+  #turn-print { width:min(74%,34svh,370px); padding:2.1% 2.1% 0; }
+  .photo-pair { aspect-ratio:1.15; }
+  .photo-pair img { object-position:50% 22%; }
+  .photo-caption { font-size:clamp(22px,6.2vw,32px); padding:.25em 0 .34em .08em; }
+  .turn-cue { font-size:13px; padding:0 2px; gap:4px; }
+  .turn-cue svg { width:16px; }
+  .intro-bio { font-size:clamp(16px,4.25vw,22px); margin:20px 0 22px; max-width:none; }
+  .intro-links { gap:10px; justify-content:space-between; }
+  .reel-preview { width:clamp(56px,17vw,90px); }
+  .watch-cut { gap:10px; font-size:clamp(16px,4.4vw,21px); }
+  .watch-cut small { font-size:13px; }
+  .intro-links button { font-size:clamp(13px,3.6vw,17px); }
+  .print-copy .print-story { margin-top:25px; }
+}
+@media(max-width:370px) {
+  .intro-inner { padding-top:38px; }
+  .intro-bio { font-size:16px; }
+  .intro-links button { font-size:12px; }
+  .watch-cut { font-size:15px; gap:7px; }
+  #turn-print { min-width:218px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #turn-print, .photo-pair img, .turn-cue svg { transition:none; }
+}
+
+@media(max-width:760px) and (max-height:745px) {
+  .work-photo { margin:24px 0 0; }
+  .intro-inner { padding-block:32px 24px; }
+  .intro-bio { margin-block:17px; }
+  .intro-bio p { line-height:1.28; }
+  .photo-pair { aspect-ratio:1.26; }
+  .intro-bio p + p { margin-top:.35em; }
+  .portrait .masthead { padding-top:12px; }
+}
+
+.portrait .review-bar, .portrait #review-dialog { background-color:var(--butter); background-image:var(--paper); }
+.portrait .review-bar { color:var(--blue); border-color:#193d912c; padding-block:14px; }
+.portrait .review-bar button { min-height:44px; }
+.portrait .background-body { padding-top:clamp(26px,3.7vw,50px); }
+.portrait .career-head h3 { font:800 clamp(44px,6vw,78px)/.96 var(--display); letter-spacing:-.07em; margin:0; }
+.portrait .career-head p { color:var(--blue); font-weight:600; font-size:clamp(16px,1.65vw,22px); margin:12px 0 14px; line-height:1.32; }
+.portrait .background-body section { border-color:#193d912c; margin-top:26px; }
+.portrait .background-body section h3 { color:var(--red); transform:rotate(-3deg); width:fit-content; line-height:1; margin-bottom:24px; }
+.career-example { display:grid; align-items:center; grid-template-columns:23% 1fr; gap:5%; text-align:left; line-height:1.4; width:100%; }
+.career-example + .career-example { margin-top:24px; }
+.career-example img { width:100%; height:auto; aspect-ratio:1.48; object-fit:cover; border:5px solid #fff; box-shadow:0 4px 8px #30241525; transform:rotate(-3deg); }
+.career-example:nth-of-type(even) img { transform:rotate(3deg); }
+.career-example strong { display:block; color:var(--blue); font:600 clamp(19px,2vw,26px)/1.06 var(--display); letter-spacing:-.04em; margin-bottom:6px; }
+.career-example:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:600px) {
+  .career-example { font-size:15px; grid-template-columns:24% 1fr; align-items:start; }
+  .career-example img { aspect-ratio:1.1; border-width:3px; }
+  .portrait .background-body > p { line-height:1.4; }
+  .portrait .review-bar { padding-block:8px; }
+}
+
+@media(min-width:540px) and (max-height:550px) and (orientation:landscape) {
+  .portrait .masthead { padding-top:10px; }
+  .intro-inner {
+    max-width:1100px; min-height:0; grid-template-columns:55% 40%;
+    padding:clamp(24px,6svh,40px) 0 28px;
+  }
+  .work-photo { grid-area:1/2/4/3; padding-right:4%; margin:0; }
+  #turn-print { width:min(100%,69svh); padding:2.8% 2.8% 0; }
+  .photo-pair { aspect-ratio:1.06; }
+  .photo-caption { font-size:min(4vw,6.2svh); }
+  .turn-cue { font-size:12px; padding:0 3px; }
+  .autograph h1 { font-size:min(11vw,18svh); }
+  .autograph .hand { font-size:min(3.25vw,5svh); }
+  .intro-bio { margin-block:14px; font-size:clamp(14px,1.88vw,18px); max-width:43ch; }
+  .intro-bio p { line-height:1.25; text-wrap:pretty; }
+  .intro-links { justify-content:flex-start; gap:16px; }
+  .intro-links button { font-size:13px; }
+  .watch-cut { font-size:15px; gap:8px; }
+  .reel-preview { width:52px; }
+}

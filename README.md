@@ -2,7 +2,7 @@
 
 Live site: https://ziad-sheh.github.io/portfolio/
 
-The opening cuts between five films in 20 seconds. Show notes freezes the selected film and marks a detail in the frame. Visitors can then change focus in The Favourite Son, hear one exchange from Health in English and Arabic, then explore a wall of 17 campaigns and the Across markets collection. That collection opens two further pages for iPhone 18 Pro and Health. The same 18 entries can also be browsed in a compact index.
+The homepage introduces Ziad with his portrait, a second photograph from the Relax shoot and links to two pieces of writing. My background connects his career to campaigns. The reel cuts between five films in 20 seconds and describes his contribution to each one. Show notes freezes the selected film and marks a detail in the frame. Visitors can then change focus in The Favourite Son, hear one exchange from Health in English and Arabic, then explore a wall of 17 campaigns and the Across markets collection. That collection opens two further pages for iPhone 18 Pro and Health. The same 18 entries can also be browsed in a compact index.
 
 ## Local review
 
@@ -13,7 +13,7 @@ On macOS, double-click `scripts/Preview.command` in Finder. It checks the local 
 - `index.html`: opening, navigation, portrait, About and contact.
 - `work-data.js` retains the approved campaign data, role statements, films, credits and sources. `edition.js` contains the shorter introductions, first-person copy, stories and notes displayed to visitors.
 - `details.js` and `panorama.js` control the campaign interactions. `bash scripts/prepare-details.sh` rebuilds the short clips, stills and panoramic films with FFmpeg from the source campaign films. The [v360 filter](https://ffmpeg.org/ffmpeg-filters.html#v360) unwraps the equi-angular cubemaps before browser playback.
-- `cinema.js` and `cinema.css` control the opening reel and its handwritten notes. `bash scripts/prepare-reel.sh` regenerates the silent cut, stills and thumbnails from the existing films with FFmpeg. Keep the marks in the coordinate space of the 1280 × 720 stills. Append `?v=ink` to compare the earlier photo opening.
+- `cinema.js` and `cinema.css` control the opening reel and its handwritten notes. `bash scripts/prepare-reel.sh` regenerates the silent cut, stills and thumbnails from the existing films with FFmpeg. Keep the marks in the coordinate space of the 1280 × 720 stills. The portrait is the default. Use `?v=cut` for the earlier film opening or `?v=ink` for the original print stack. `portrait.css` styles the personal introduction, career sheet and first-person notes.
 - `edition.css` styles the photo stack, the listening room and the campaign interactions.
 - `node scripts/share-pages.cjs` regenerates the twenty project entry pages and image cards from the current campaign data, edition, covers and `scripts/project-card.html`. Run it after editing the intros, roles in the prose, notes, titles or covers. The generator and browser checks need Playwright available to Node and Google Chrome installed.
 - `choices.js`: project cover images, preview clips and featured case films. Projects with a `parent` appear inside their collection, not on the homepage.

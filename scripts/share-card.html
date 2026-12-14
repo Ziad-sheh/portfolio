@@ -5,24 +5,29 @@
   <meta charset="utf-8">
   <title>Share card</title>
   <link rel="stylesheet" href="../fonts.css">
-  <link rel="stylesheet" href="../cinema.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../opening.css">
+  <link rel="stylesheet" href="../portrait.css">
   <style>
-    :root { --display:'Bricolage Grotesque',sans-serif; --gutter:56px; }
-    body, h1, p { margin:0; }
-    #cinema:not([hidden]) { grid-template-rows:1fr; padding:0 56px; }
-    .signature h1 { font-size:262px; }
-    .line { font-family:'Caveat',cursive; }
-    .who { position:absolute; left:56px; bottom:44px; font:500 22px/1.3 'DM Sans',sans-serif; }
+    body { height:630px; display:grid; grid-template-columns:57% 43%; align-items:center; padding-inline:65px; color:var(--blue); }
+    .autograph h1 { font-size:148px; }
+    .autograph .hand { font-size:43px; }
+    .who { margin-top:40px; font:500 30px/1.25 var(--body); letter-spacing:-.035em; }
+    .work-photo { grid-area:auto; padding:0; justify-items:end; }
+    #turn-print { width:410px; padding:12px 12px 0; margin-right:28px; }
+    .photo-caption { font-size:38px; }
   </style>
 </head>
-<body class="cut">
-  <div id="cinema">
-    <div class="picture"><img src="../media/reel/frame-0.jpg" alt=""></div>
-    <div class="signature cinema-copy">
-      <h1>Ziad.</h1>
-      <p class="line hand">I notice things.</p>
+<body class="portrait">
+  <div>
+    <div class="autograph"></div>
+    <p class="who">Creative director &amp; copywriter<br>Arabic and English · Dubai</p>
+  </div>
+  <div class="work-photo">
+    <div id="turn-print">
+      <div class="photo-pair"><img src="../media/ziad-portrait-smile.jpg" alt="Ziad Shehade"></div>
+      <span class="photo-caption hand">My work photo.</span>
     </div>
-    <p class="who">Ziad Shehade · Creative director &amp; copywriter</p>
   </div>
 </body>
 </html>

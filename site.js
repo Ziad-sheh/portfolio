@@ -68,7 +68,8 @@ function syncHero() { heroDeck.sync(); cinema?.sync(); }
 const eyes = document.querySelector('.eyes');
 let gazeFrame = 0;
 function lookAt(event) {
-  if (cinema || !heroVisible || !motionAllowed() || document.querySelector('dialog[open]')) return;
+  if (!motionAllowed() || document.querySelector('dialog[open]')) return;
+  if (cinema ? !cinema.portrait || window.scrollY > window.innerHeight : !heroVisible) return;
   if (gazeFrame) cancelAnimationFrame(gazeFrame);
   gazeFrame = requestAnimationFrame(() => {
     const bounds = eyes.getBoundingClientRect();
@@ -469,7 +470,7 @@ async function openCase(slug, target, updateUrl = true) {
   }
   document.querySelectorAll('video').forEach(pausePreview);
   document.querySelectorAll('.playing').forEach(video=>video.classList.remove('playing'));
-  const thumb = target?.querySelector('img');
+  const thumb = reviewDialog.open ? null : target?.querySelector('img');
   if (thumb && document.startViewTransition && motionAllowed()) thumb.style.viewTransitionName = 'selected-cover';
   const render = () => {
     if (thumb) thumb.style.viewTransitionName = '';
@@ -480,7 +481,8 @@ async function openCase(slug, target, updateUrl = true) {
     const caseChoice = cinema?.caseCover(project, choice, target) || choice;
     document.querySelector('#case-content').innerHTML = caseMarkup(project, caseChoice);
     document.querySelector('#case-client').innerHTML = window.portfolioBrandMarkup(project.client);
-    const back = returnTarget?.id === 'reel-case' ? '← Back to reel' : '← Back to work';
+    const back = reviewDialog.open ? '← My background' : returnTarget?.id === 'reel-case' ? '← Back to reel' :
+      returnTarget?.dataset?.story ? '← Back to Ziad' : '← Back to work';
     document.querySelector('#case-close').textContent = project.parent ? `← ${projects.get(project.parent).title}` : back;
     document.querySelector('#case-next').textContent = project.parent ? 'Next campaign →' : 'Next project →';
     currentProject = slug;
@@ -575,9 +577,23 @@ function syncRoute() {
 window.addEventListener('popstate', syncRoute);
 window.addEventListener('hashchange', syncRoute);
 
+function careerExamples(examples) {
+  return examples.map(example => {
+    const choice = choices.find(item => item.slug === example.slug);
+    return `<button type="button" class="career-example" data-example="${example.slug}" aria-haspopup="dialog">
+      <img src="${choice.image}" alt="" width="152" height="100" loading="lazy">
+      <span><strong>${escapeHtml(example.heading)} ↗</strong>${escapeHtml(example.detail)}</span></button>`;
+  }).join('');
+}
+
 function backgroundNotes() {
   const background = window.PORTFOLIO_BACKGROUND;
-  const sections = background.sections.map(section => `<section><h3>${escapeHtml(section.heading)}</h3>${section.paragraphs.map(p=>`<p>${escapeHtml(p)}</p>`).join('')}${section.entries.length ? `<dl class="background-timeline">${section.entries.map(entry=>`<div><dt>${escapeHtml(entry.label)}</dt><dd>${escapeHtml(entry.detail)}</dd></div>`).join('')}</dl>` : ''}</section>`).join('');
+  const sections = background.sections.filter(section => !cinema?.portrait || section.heading !== 'What I do').map(section => `<section><h3>${escapeHtml(section.heading)}</h3>${section.paragraphs.map(p=>`<p>${escapeHtml(p)}</p>`).join('')}${section.entries.length ? `<dl class="background-timeline">${section.entries.map(entry=>`<div><dt>${escapeHtml(entry.label)}</dt><dd>${escapeHtml(entry.detail)}</dd></div>`).join('')}</dl>` : ''}</section>`).join('');
+  if (cinema?.portrait) return `<div class="review-body background-body">
+    <header class="career-head"><h3>Ziad Shehade</h3><p>Associate Creative Director at <span class="nowrap">TBWA\\Media Arts Lab, Dubai</span></p></header>
+    <p>I lead a team of writers, designers and art directors on Apple. I also build small tools that save us time.</p>
+    <section><h3>What I do</h3>${careerExamples(background.examples)}</section>
+    ${sections}<button class="background-contact" type="button" data-contact-open aria-haspopup="dialog">Say hello ↗</button></div>`;
   return `<div class="review-body background-body"><p class="hand background-hello">a little more about me.</p><h3>Words, people<br>and the work.</h3><p>${escapeHtml(background.deck)}</p>${sections}<button class="background-contact" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-dialog">Say hello ↗</button></div>`;
 }
 
@@ -588,7 +604,16 @@ function showBackground() {
   if (!reviewDialog.open) reviewDialog.showModal();
   reviewDialog.scrollTop = 0;
 }
-document.querySelector('#background-open').addEventListener('click',showBackground);
+reviewDialog.addEventListener('click', event => {
+  const example = event.target.closest('[data-example]');
+  if (example) openCase(example.dataset.example, example);
+});
+document.querySelectorAll('[data-bio-open]').forEach(button => button.addEventListener('click', showBackground));
+document.querySelectorAll('[data-story]').forEach(link => link.addEventListener('click', event => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openCase(link.dataset.story, link);
+}));
 document.querySelector('#review-close').addEventListener('click',()=>reviewDialog.close());
 reviewDialog.addEventListener('close',syncHero);
 

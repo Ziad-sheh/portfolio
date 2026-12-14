@@ -44,7 +44,45 @@ async function check(browser,width,height,reduce) {
   const chapters = [
     'apple-relax-skating','apple-watch-saudi','lr-land-of','fab-heartbeat','apple-switchers-tahani'
   ];
+  await visible('#intro h1');
+  assert.match(await q('#intro h1').textContent(),/Shehade/);
+  assert.equal(await page.locator('h1:visible').count(),1);
+  await activate('#turn-print');
+  await visible('#turn-print[aria-pressed="true"]');
+  assert.equal(await q('.photo-caption').textContent(),'Me at work.');
+  await activate('#turn-print');
+  assert.equal(await q('.photo-caption').textContent(),'My work photo.');
+  for (const slug of ['apple-snaptacular','apple-ipad-musical']) {
+    await activate(`#intro [data-story="${slug}"]`);
+    await visible(`#case-dialog[data-slug="${slug}"]`);
+    await activate('#case-close');
+    await closed('#case-dialog');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.story),slug);
+  }
+  await activate('#intro [data-bio-open]');
+  await visible('.career-head');
+  assert.equal(await page.locator('#review-dialog [data-example]').count(),3);
+  for (const slug of ['apple-pay-riyadh','apple-switchers','apple-across-markets']) {
+    await activate(`[data-example="${slug}"]`);
+    await visible(`#case-dialog[data-slug="${slug}"]`);
+    await activate('#case-close');
+    await closed('#case-dialog');
+    await visible('#review-dialog');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.example),slug);
+  }
+  await activate('#review-close');
+  await activate('.watch-cut');
+  await playing(reel);
+  await visible('.film-thought');
+  await activate('#notes');
+  await visible('#observation');
+  assert(await q(reel).evaluate(v=>v.paused));
+  await activate('#notes');
+  await playing(reel);
+  await page.goto(base+'?v=cut');
   await visible('#cinema h1');
+  await closed('#intro');
+  console.log('Portrait, writing samples, career links and personal reel passed');
   if (reduce) {
     assert.equal(await q(reel).getAttribute('src'),null);
   } else {
@@ -209,6 +247,13 @@ async function check(browser,width,height,reduce) {
   await activate('button[data-view="wall"]');
   await visible('.film-break');
   await page.goto(base+'#about');
+  await visible('.career-story');
+  for (const slug of ['lr-journey-rediscovery','apple-across-markets','apple-relax-saudi']) {
+    await activate(`#about [data-story="${slug}"]`);
+    await visible(`#case-dialog[data-slug="${slug}"]`);
+    await activate('#case-close');
+    await closed('#case-dialog');
+  }
   await activate('#background-open');
   await visible('#review-dialog');
   await activate('#review-close');

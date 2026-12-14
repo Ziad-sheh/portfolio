@@ -1,5 +1,22 @@
 window.PORTFOLIO_BACKGROUND = {
   "deck": "I’m a creative director and copywriter, working in Arabic and English. I lead teams, shape the work and stay close to the writing.",
+  "examples": [
+    {
+      "slug": "apple-pay-riyadh",
+      "heading": "Writing in two languages",
+      "detail": "I led the Apple Pay campaign for Riyadh’s metro and buses and wrote the Arabic and English copy."
+    },
+    {
+      "slug": "apple-switchers",
+      "heading": "Leading the creative team",
+      "detail": "On Switchers, I led the team through casting, interviews and the edit. We built the animation around the voices we recorded."
+    },
+    {
+      "slug": "apple-across-markets",
+      "heading": "Taking a campaign across markets",
+      "detail": "I set the direction for local adaptations and signed off the final productions across Europe, the Middle East and Africa."
+    }
+  ],
   "sections": [
     {
       "heading": "What I do",
