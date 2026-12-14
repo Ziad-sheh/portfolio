@@ -54,7 +54,7 @@ async function generate(){
     await page.evaluate(async html=>{
       const home = new DOMParser().parseFromString(html,'text/html');
       document.querySelector('h1').replaceWith(home.querySelector('.opening h1'));
-      document.querySelector('.line').innerHTML=home.querySelector('.opening-line').innerHTML;
+      document.querySelector('.line').innerHTML=home.querySelector('.signature .hand').innerHTML;
       await Promise.all(Array.from(document.images, image=>image.decode()));
       await document.fonts.ready;
     },fs.readFileSync('index.html','utf8'));

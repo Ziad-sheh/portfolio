@@ -1,5 +1,5 @@
 /* Fixed photo cards move through the stack; their media never swaps mid-animation. */
-window.createHeroDeck = function ({stack, moments, projects, open, play, pause, canPlay, canAnimate, brandMarkup}) {
+window.createHeroDeck = function ({stack, moments, projects, open, play, pause, canPlay, canAnimate, brandMarkup, onSelect}) {
   const deck = stack.querySelector('.moment-deck');
   const nextButton = stack.querySelector('#next-moment');
   const status = stack.querySelector('.deck-status');
@@ -55,6 +55,7 @@ window.createHeroDeck = function ({stack, moments, projects, open, play, pause, 
 
   function applyOrder(nextOrder) {
     order = nextOrder;
+    onSelect?.(moments[order[0]].slug);
     negatives?.querySelectorAll('[data-print]').forEach((button,i) => {
       button.setAttribute('aria-pressed',String(i === order[0]));
     });

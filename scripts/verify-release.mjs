@@ -13,8 +13,8 @@ const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 const exists = relative => fs.existsSync(path.join(root, relative));
 const entryFiles = ['index.html', 'work.html', 'about.html'];
 const dataFiles = ['work-data.js', 'background-data.js', 'choices.js', 'personal-touches.js', 'bts-content.js', 'image-dimensions.js', 'brands.js', 'captions.js', 'lines-data.js', 'edition.js', 'details.js'];
-const stylesheetFiles = ['site.css', 'fonts.css', 'opening.css', 'collection.css', 'brands.css', 'localisation.css', 'lines.css', 'edition.css'];
-const runtimeFiles = [...entryFiles, ...dataFiles, ...stylesheetFiles, 'panorama.js', 'site.js', 'hero-deck.js', 'legacy-route.js', 'favicon.svg', 'robots.txt', 'sitemap.xml'];
+const stylesheetFiles = ['site.css', 'fonts.css', 'opening.css', 'collection.css', 'brands.css', 'localisation.css', 'lines.css', 'edition.css', 'cinema.css'];
+const runtimeFiles = [...entryFiles, ...dataFiles, ...stylesheetFiles, 'panorama.js', 'site.js', 'hero-deck.js', 'cinema.js', 'legacy-route.js', 'favicon.svg', 'robots.txt', 'sitemap.xml'];
 const allFiles = [];
 
 function inventory(directory = '') {
@@ -187,6 +187,11 @@ for (const {slug} of projects) {
   check(page.includes(context.window.portfolioEscapeHtml(edit.lead).replaceAll('&#39;',"'")), 'Stale project description: '+slug);
 }
 for (const name of ['brother.jpg','velar-vr.mp4','velar-vr-2.mp4']) reference('media/details/' + name, 'index.html');
+reference('media/reel/cut.mp4','index.html');
+for (let i = 0; i < 5; i++) {
+  reference(`media/reel/frame-${i}.jpg`, 'index.html');
+  reference(`media/reel/thumb-${i}.jpg`, 'index.html');
+}
 for (const relative of stylesheetFiles) {
   if (!exists(relative)) continue;
   for (const match of read(relative).matchAll(/url\(\s*['"]?([^'"\s)]+)['"]?\s*\)/g)) reference(match[1], relative);

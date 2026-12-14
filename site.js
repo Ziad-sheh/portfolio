@@ -57,16 +57,18 @@ function pausePreview(video) { previewWanted.set(video, false); video.pause(); v
 const heroDeck = window.createHeroDeck({
   stack: document.querySelector('.moment-stack'), moments, projects, brandMarkup: window.portfolioBrandMarkup,
   open: openCase, play: playPreview, pause: pausePreview,
+  onSelect: window.showPrintIntro,
   canPlay: () => heroVisible && !motionPaused && !document.hidden && !caseDialog.open && !reviewDialog.open && !contactDialog.open && !screening.open,
   canAnimate: () => motionAllowed() && !document.hidden,
 });
-function syncHero() { heroDeck.sync(); }
+const cinema = window.createCinema?.({projects, openCase, motionAllowed});
+function syncHero() { heroDeck.sync(); cinema?.sync(); }
 
 // The two eyes on the i follow the pointer on the opening page only.
 const eyes = document.querySelector('.eyes');
 let gazeFrame = 0;
 function lookAt(event) {
-  if (!heroVisible || !motionAllowed() || document.querySelector('dialog[open]')) return;
+  if (cinema || !heroVisible || !motionAllowed() || document.querySelector('dialog[open]')) return;
   if (gazeFrame) cancelAnimationFrame(gazeFrame);
   gazeFrame = requestAnimationFrame(() => {
     const bounds = eyes.getBoundingClientRect();
@@ -445,7 +447,7 @@ function caseMarkup(project, choice) {
   return `<div class="case-front"><header class="case-head"><div class="case-title-group"><p class="case-sidenote hand">${escapeHtml(touch.chapter)}</p><h2 id="case-title" tabindex="-1">${escapeHtml(project.title)}</h2>
     <div class="share-tools"><button class="copy-project" type="button">Copy project link</button>
     <button type="button" data-contact-open>Say hello ↗</button><input readonly hidden aria-label="Project link"></div>
-    </div><div class="case-overview"><p class="case-deck">${escapeHtml(copy.lead)}</p><p class="my-part">${escapeHtml(copy.part)}</p><div class="case-facts"><p class="case-role">My role<strong>${escapeHtml(project.role || '')}</strong></p>${(project.meta || []).map(meta=>`<p class="case-role">${escapeHtml(meta.label)}<strong>${escapeHtml(meta.value === 'EU · CEMEA · Wider EMEA' ? 'Europe, Middle East & Africa' : meta.value)}</strong></p>`).join('')}</div>${behindTheScenes[project.slug] && !isSwitchers ? '<button class="bts-jump" type="button" data-bts-jump>Behind the scenes ↓</button>' : ''}</div></header>${hero}</div>${lineBlock}${special}${extraPrimary}${story}<div class="case-end"><button type="button" data-back>${escapeHtml(backLabel)}</button>${nextLink}</div>`;
+    </div><div class="case-overview"><p class="case-deck">${escapeHtml(choice.lead || copy.lead)}</p><p class="my-part">${escapeHtml(copy.part)}</p><div class="case-facts"><p class="case-role">My role<strong>${escapeHtml(project.role || '')}</strong></p>${(project.meta || []).map(meta=>`<p class="case-role">${escapeHtml(meta.label)}<strong>${escapeHtml(meta.value === 'EU · CEMEA · Wider EMEA' ? 'Europe, Middle East & Africa' : meta.value)}</strong></p>`).join('')}</div>${behindTheScenes[project.slug] && !isSwitchers ? '<button class="bts-jump" type="button" data-bts-jump>Behind the scenes ↓</button>' : ''}</div></header>${hero}</div>${lineBlock}${special}${extraPrimary}${story}<div class="case-end"><button type="button" data-back>${escapeHtml(backLabel)}</button>${nextLink}</div>`;
 }
 
 async function openCase(slug, target, updateUrl = true) {
@@ -475,9 +477,11 @@ async function openCase(slug, target, updateUrl = true) {
     caseLifetime = new AbortController();
     caseDialog.dataset.campaignStyle = WALL[slug]?.[0] || 'print';
     caseDialog.dataset.slug = slug;
-    document.querySelector('#case-content').innerHTML = caseMarkup(project, choice);
+    const caseChoice = cinema?.caseCover(project, choice, target) || choice;
+    document.querySelector('#case-content').innerHTML = caseMarkup(project, caseChoice);
     document.querySelector('#case-client').innerHTML = window.portfolioBrandMarkup(project.client);
-    document.querySelector('#case-close').textContent = project.parent ? `← ${projects.get(project.parent).title}` : '← Back to work';
+    const back = returnTarget?.id === 'reel-case' ? '← Back to reel' : '← Back to work';
+    document.querySelector('#case-close').textContent = project.parent ? `← ${projects.get(project.parent).title}` : back;
     document.querySelector('#case-next').textContent = project.parent ? 'Next campaign →' : 'Next project →';
     currentProject = slug;
     if (!caseDialog.open) caseDialog.showModal();

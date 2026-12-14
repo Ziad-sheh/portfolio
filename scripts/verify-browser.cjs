@@ -40,6 +40,53 @@ async function check(browser,width,height,reduce) {
   assert.equal(await page.locator('.film-break').count(),3);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
   console.log('Checking',width,reduce?'reduced motion':'normal motion');
+  const reel = '#cinema video';
+  const chapters = [
+    'apple-relax-skating','apple-watch-saudi','lr-land-of','fab-heartbeat','apple-switchers-tahani'
+  ];
+  await visible('#cinema h1');
+  if (reduce) {
+    assert.equal(await q(reel).getAttribute('src'),null);
+  } else {
+    await playing(reel);
+    await activate('#play-reel');
+    assert(await q(reel).evaluate(v=>v.paused));
+  }
+  await activate('#notes');
+  await visible('#observation');
+  for (const [i,film] of chapters.entries()) {
+    await activate(`.cel:nth-child(${i+1})`);
+    assert.equal(await q('.cel[aria-pressed=true] img').getAttribute('src'),`media/reel/thumb-${i}.jpg`);
+    assert.equal(await q('#still').getAttribute('src'),`media/reel/frame-${i}.jpg`);
+    assert(await q(reel).evaluate(v=>v.paused));
+    await activate('#reel-case');
+    await visible('#case-dialog');
+    assert.equal(await q('#case-dialog .hero-media').getAttribute('src'),`assets/video/${film}.mp4`);
+    assert.equal(await page.locator(`#case-dialog video[src="assets/video/${film}.mp4"]`).count(),1);
+    await activate('#case-close');
+    await closed('#case-dialog');
+    await visible('#observation');
+    assert(await q(reel).evaluate(v=>v.paused));
+  }
+  await q('.cel[aria-pressed=true]').press('ArrowRight');
+  assert.equal(await q('#cinema').getAttribute('data-scene'),'0');
+  await activate('#play-reel');
+  await closed('#observation');
+  await playing(reel);
+  await q(reel).evaluate(v=>{v.currentTime=3.91;});
+  await page.waitForSelector('#cinema[data-scene="1"].live');
+  await activate('.hello-top');
+  await visible('#contact-dialog');
+  assert(await q(reel).evaluate(v=>v.paused));
+  await activate('#contact-close');
+  await playing(reel);
+  await activate('.into-work');
+  await page.waitForFunction(()=>document.querySelector('#cinema video').paused);
+  await page.goto(base+'?v=ink');
+  await closed('#cinema');
+  await visible('.opening h1');
+  await page.goto(base);
+  console.log('Reel, notes, linked films, playback and alternate opening passed');
   await activate('.hello-top');
   await visible('#contact-dialog a[href^="mailto"]');
   await activate('#contact-close');
@@ -54,6 +101,7 @@ async function check(browser,width,height,reduce) {
     assert.equal(await page.locator('.negatives [aria-pressed="true"]').count(),1);
   }
   await visible('[data-slot="0"] .focus-shot');
+  assert.match(await q('.print-copy h2').textContent(),/Dad/);
   await activate('#full-film');
   await playing('#screening video');
   await activate('[data-screen-case]');
