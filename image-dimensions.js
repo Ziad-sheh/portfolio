@@ -232,6 +232,10 @@ window.IMAGE_DIMENSIONS = {
     "width": 1400,
     "height": 788
   },
+  "media/apple-mac-does-that.jpg": {
+    "width": 1600,
+    "height": 900
+  },
   "media/lvqr-stayhome.jpg": {
     "width": 1400,
     "height": 788

@@ -55,6 +55,13 @@ window.COVER_CHOICES = [
     "gridPosition": "50% 50%"
   },
   {
+    "slug": "apple-mac-does-that",
+    "source": "media/apple-mac-does-that.jpg",
+    "position": "50% 50%",
+    "image": "media/apple-mac-does-that.jpg",
+    "alt": "An illustration of two display Macs with the English and Arabic campaign headlines side by side"
+  },
+  {
     "slug": "lvqr-stayhome",
     "source": "assets/video/lvqr-stayhome.mp4",
     "note": "Something to do together.",
@@ -162,7 +169,7 @@ window.COVER_CHOICES = [
     "source": "media/apple-across-markets.jpg",
     "image": "media/apple-across-markets.jpg",
     "position": "50% 50%",
-    "alt": "iPhone 18 Pro suspended above a workbench in the launch film"
+    "alt": "Six frames from the iPhone 18 Pro launch film showing the closing line in six languages"
   },
   {
     "slug": "apple-health-localisation",

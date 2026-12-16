@@ -9,11 +9,64 @@
 // { type: "related", label: "...", items: [slug] }
 // { type: "collection", label: "...", items: [child slug] }        — overview card grid on a parent case
 // { type: "campaign", label: "...", variants: [{ market, treatment, src, poster, source }] } — market versions with a language switcher
+// { type: "bilingual", label, items: [{ topic, en, ar, note }], sources }
 // { type: "social", label: "...", items: [{ title, src, poster, caption }] }
 // Optional factual fields:
 // role: "Exact credited role"
 // meta: [{ label: "Versions", value: "Arabic · English" }]
 window.PORTFOLIO_PROJECTS = [
+  {
+    "slug": "apple-mac-does-that",
+    "client": "Apple",
+    "title": "Mac Does That",
+    "poster": "media/apple-mac-does-that.jpg",
+    "deck": "A campaign for people thinking of switching to Mac, online and in stores.",
+    "role": "Lead copywriter",
+    "meta": [
+      {"label": "Market", "value": "UAE"},
+      {"label": "Languages", "value": "English · Arabic"}
+    ],
+    "primaryCaption": "Portfolio mockup of the two campaign lines.",
+    "sections": [
+      {
+        "type": "copy",
+        "label": "My role",
+        "paragraphs": [
+          "I worked as lead copywriter on the campaign with a team. My work included Apple’s English and Arabic UAE campaign pages. The campaign ran as a screensaver on all the in-store display Macs."
+        ]
+      },
+      {
+        "type": "bilingual",
+        "label": "On Apple’s UAE site",
+        "items": [
+          {
+            "topic": "The headline",
+            "en": "Mac does that.",
+            "ar": "Mac قدها.",
+            "note": "I’d use that last word in Arabic to tell a friend, “You’ve got this.” Here, it’s the Mac I’m vouching for."
+          },
+          {
+            "topic": "Switching",
+            "en": "You’ll feel at home in no time.",
+            "ar": "الجهاز جهازك، من أول لحظة.",
+            "note": "In Arabic, you welcome someone into your home by saying “the house is yours.” Swap the house for a computer and the welcome still works."
+          },
+          {
+            "topic": "Moving files",
+            "en": "Can I transfer my stuff?",
+            "answerEn": "Totally.",
+            "ar": "هل يمكنني نقل كل بياناتي؟",
+            "answerAr": "أكيد!",
+            "note": "The English question calls it “my stuff.” The Arabic says “all my data.” The reassurance comes in a single word in both languages."
+          }
+        ],
+        "sources": [
+          {"title": "Apple UAE in English", "href": "https://www.apple.com/ae/mac/mac-does-that/"},
+          {"title": "Apple UAE in Arabic", "href": "https://www.apple.com/ae-ar/mac/mac-does-that/"}
+        ]
+      }
+    ]
+  },
   {
     "slug": "apple-switchers",
     "client": "Apple",
@@ -608,7 +661,7 @@ window.PORTFOLIO_PROJECTS = [
         "sources": [
           {
             "title": "Published social examples · Motion archive",
-            "href": "https://motionapp.com/library/apple"
+            "href": "https://runneth.com/library/apple"
           }
         ]
       },
@@ -1315,8 +1368,8 @@ window.PORTFOLIO_PROJECTS = [
         ],
         "sources": [
           {
-            "title": "Matt Hopkins · Making the documentary",
-            "href": "https://matthopkins.co/work/land-rover"
+            "title": "shots · Film and production credits",
+            "href": "https://shots.net/news/view/96184-land-rover-land-of-the-land-rovers"
           },
           {
             "title": "Dan Graves · Music & sound design",
@@ -1370,7 +1423,7 @@ window.PORTFOLIO_PROJECTS = [
             "kind": "Creative commentary",
             "author": "Chris Lema",
             "summary": "Lema used the film to explain how a community can lead a brand story, with the vehicle earning its place through the people’s lives.",
-            "href": "https://chrislema.com/the-art-of-telling-stories/",
+            "href": "https://chrislema.com/the-art-of-telling-stories",
             "linkLabel": "Read the story analysis"
           },
           {
@@ -1378,7 +1431,6 @@ window.PORTFOLIO_PROJECTS = [
             "author": "Dan Drage, Spark44",
             "platform": "Travel Video Awards",
             "summary": "In a filmmaker Q&A, Drage discussed the relationship between the villagers and their vehicles, and the response to a story grounded in that bond.",
-            "href": "https://thetravelvideoawards.com/spotlight_article/spark44-the-land-of-land-rovers/",
             "linkLabel": "Read the interview"
           },
           {

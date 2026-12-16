@@ -36,7 +36,7 @@ async function check(browser,width,height,reduce) {
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.testLink=s}}));
   await page.goto(base);
   await page.evaluate(()=>document.fonts.ready);
-  assert.equal(await page.locator('[data-campaign]').count(),18);
+  assert.equal(await page.locator('[data-campaign]').count(),19);
   assert.equal(await page.locator('.film-break').count(),3);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
   console.log('Checking',width,reduce?'reduced motion':'normal motion');
@@ -52,10 +52,27 @@ async function check(browser,width,height,reduce) {
   assert.equal(await q('.photo-caption').textContent(),'Me at work.');
   await activate('#turn-print');
   assert.equal(await q('.photo-caption').textContent(),'My work photo.');
-  for (const slug of ['apple-snaptacular','apple-ipad-musical']) {
+  for (const slug of ['apple-snaptacular','apple-ipad-musical','apple-mac-does-that']) {
     await activate(`#intro [data-story="${slug}"]`);
     await visible(`#case-dialog[data-slug="${slug}"]`);
-    await activate('#case-close');
+    assert.equal(await q('#case-close').textContent(),'← Back to Ziad');
+    assert.equal(await q('[data-back]').textContent(),'Back to Ziad ↖');
+    if (slug === 'apple-mac-does-that') {
+      assert.match(await q('.my-part').textContent(), /lead copywriter.*team/);
+      assert.match(await q('.case-deck').textContent(), /screensaver/);
+      assert.deepEqual(await page.locator('.bilingual a').evaluateAll(links=>links.map(a=>a.href)),[
+        'https://www.apple.com/ae/mac/mac-does-that/',
+        'https://www.apple.com/ae-ar/mac/mac-does-that/'
+      ]);
+      for (const i of [1,2,0]) {
+        await activate(`[data-pair="${i}"]`);
+        assert.equal(await page.locator('.copy-pair:visible').count(),1);
+        assert.equal(await q('.pair-picker [aria-pressed=true]').getAttribute('data-pair'),String(i));
+        await visible('.copy-pair:visible [lang="ar"][dir="rtl"]');
+        assert.match(await q('.copy-pair:visible [lang="en"]').textContent(),[/does that/,/home/,/transfer/][i]);
+      }
+    }
+    await activate(slug === 'apple-mac-does-that' ? '[data-back]' : '#case-close');
     await closed('#case-dialog');
     assert.equal(await page.evaluate(()=>document.activeElement.dataset.story),slug);
   }
@@ -238,8 +255,15 @@ async function check(browser,width,height,reduce) {
   console.log('Wall, word, diary, lowering and both panoramas passed');
   await page.goto(base+'#work');
   await activate('button[data-view="index"]');
-  assert.equal(await page.locator('[data-campaign] .project-cover:visible').count(),18);
+  assert.equal(await page.locator('[data-campaign] .project-cover:visible').count(),19);
+  assert.equal(await page.locator('.index-client:visible').count(),touch ? 19 : 0);
   await closed('.film-break');
+  await activate('[data-campaign="apple-mac-does-that"] h3 button');
+  await visible('.bilingual');
+  await activate('.copy-project');
+  assert.equal(await page.evaluate(()=>window.testLink),base+'work/apple-mac-does-that.html');
+  await activate('#case-close');
+  await closed('#case-dialog');
   await activate('[data-campaign="apple-pay-riyadh"] h3 button');
   await visible('#case-dialog');
   await activate('#case-close');

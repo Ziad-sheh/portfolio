@@ -115,6 +115,17 @@ window.portfolioDetails = (() => {
   };
 
   function bindCase(dialog, motion, signal) {
+    const picker = dialog.querySelector('.pair-picker');
+    if (picker) {
+      const pairs = dialog.querySelectorAll('.copy-pair');
+      const buttons = picker.querySelectorAll('[data-pair]');
+      buttons.forEach((button, index) => button.addEventListener('click', () => {
+        buttons.forEach((item, i) => {
+          item.setAttribute('aria-pressed', String(i === index));
+          pairs[i].hidden = i !== index;
+        });
+      }));
+    }
     const coffeePanel = dialog.querySelector('.coffee');
     if (coffeePanel) bindCoffee(coffeePanel);
     const slow = dialog.querySelector('.slow');

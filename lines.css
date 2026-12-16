@@ -11,3 +11,33 @@
   .case-line-decode > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .case-line-decode dd { font-size: 16px; }
 }
+
+/* Mac Does That. Read each line in both directions, then see it in context. */
+#case-dialog[data-campaign-style="displays"] { --stock: #ddf0e7; }
+#case-dialog[data-campaign-style="displays"] .case-hero { max-width: 1050px; }
+#case-dialog[data-campaign-style="displays"] .case-hero figcaption { padding-block: 10px; }
+#case-dialog[data-campaign-style="displays"] .media-context { margin: 0; font-size: 13px; }
+[data-view="wall"] .displays .wall-print { display: grid; grid-template-columns: 2.2fr 1fr; align-items: center; gap: 5%; }
+[data-view="wall"] .displays .project-cover { transform: rotate(-1.5deg); box-shadow: 0 6px 18px #182e4b24; outline: 9px solid white; }
+[data-view="wall"] .displays .annotation { margin-top: 24px; transform: rotate(-3deg); }
+.bilingual { max-width: 1180px; }
+.bilingual #copy-title { color: var(--blue); font: 800 clamp(34px, 4.6vw, 62px)/1.04 var(--display); letter-spacing: -.055em; }
+.pair-picker { display: flex; flex-wrap: wrap; gap: 4px clamp(16px, 3vw, 36px); margin: 20px 0 28px; }
+.pair-picker button { min-height: 46px; position: relative; font: 600 clamp(14px,1.5vw,18px)/1.2 var(--body); color: var(--blue); }
+.pair-picker button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 7px; background: url('marks/pen.svg') center/100% 100% no-repeat; }
+.pair-picker button:is(:hover,:focus-visible) { color: var(--red); }
+.copy-pair:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5%; align-items: center; }
+.copy-pair [lang] { display: flex; flex-direction: column; justify-content: center; min-height: 205px; color: #15171a; font: 800 clamp(34px, 3.55vw, 57px)/1.09 var(--display); letter-spacing: -.045em; text-wrap: balance; }
+.copy-pair [lang=ar] { font-family: Alexandria, var(--display); font-size: clamp(29px, 3.25vw, 49px); line-height: 1.5; letter-spacing: 0; }
+.copy-pair strong { color: #087036; font-weight: 800; }
+.copy-pair .pair-note { grid-column: 1 / -1; font: 400 clamp(17px, 1.6vw, 21px)/1.5 var(--body); max-width: 63ch; margin: 18px 0 6px; text-wrap: pretty; }
+@media (max-width: 760px) {
+  [data-view="wall"] .displays .wall-print { display: block; }
+  [data-view="wall"] .displays .project-cover { outline-width: 6px; }
+  [data-view="wall"] .displays .annotation { margin-top: 12px; }
+  .pair-picker { margin: 12px 0 20px; justify-content: space-between; gap: 8px; }
+  .copy-pair:not([hidden]) { grid-template-columns: 1fr; gap: 16px; }
+  .copy-pair [lang] { min-height: 0; font-size: clamp(30px, 8.2vw, 40px); }
+  .copy-pair [lang=ar] { font-size: clamp(26px, 7.2vw, 35px); }
+  .copy-pair .pair-note { margin-top: 6px; }
+}

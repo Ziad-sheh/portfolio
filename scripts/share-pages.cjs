@@ -11,7 +11,8 @@ require('../edition.js');
 require('../choices.js');
 const base = 'https://ziad-sheh.github.io/portfolio/';
 const escape = s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function entry({slug,title,client},note) {
+function entry({slug,title,client,sections},note) {
+  const pages = sections.find(s=>s.type === 'bilingual')?.sources || [];
   const full = escape(`${client} · ${title} — Ziad Shehade`);
   const url = base+'work/'+slug+'.html';
   const target = '../index.html#project='+slug;
@@ -37,7 +38,7 @@ function entry({slug,title,client},note) {
 <body>
   <h1>${full}</h1>
   <p>${escape(note.lead)}</p>
-  <p>${escape(note.part)}</p>
+  <p>${escape(note.part)}</p>${pages.map(source=>`\n  <p><a href="${escape(source.href)}">${escape(source.title)}</a></p>`).join('')}
   <p><a href="${target}">Open the project ↗</a></p>
 </body>
 </html>
@@ -45,46 +46,64 @@ function entry({slug,title,client},note) {
 }
 
 async function generate(){
+  const only = process.argv.find(arg => arg.startsWith('--project='))?.slice(10);
+  const projects = window.PORTFOLIO_PROJECTS.filter(p=>!only || p.slug === only);
+  if (!projects.length) throw Error('Unknown project: '+only);
   fs.mkdirSync('work',{recursive:true});
   fs.mkdirSync('media/share',{recursive:true});
   const browser = await chromium.launch({channel:'chrome'});
   try {
     const page=await browser.newPage({viewport:{width:1200,height:630}});
-    await page.goto(pathToFileURL(path.join(__dirname,'share-card.html')).href);
-    await page.evaluate(async html=>{
-      const home = new DOMParser().parseFromString(html,'text/html');
-      const name = home.querySelector('.opening h1');
-      name.querySelector('.name-stop').before(document.createElement('br'), 'Shehade');
-      document.querySelector('.autograph').append(name, home.querySelector('.autograph .hand'));
-      await Promise.all(Array.from(document.images, image=>image.decode()));
-      await document.fonts.ready;
-    },fs.readFileSync('index.html','utf8'));
-    await page.screenshot({path:'media/share-card.jpg',quality:92});
+    if (!only) await homeCard(page);
     if (process.argv.includes('--home')) return;
+    if (!only || only === 'apple-mac-does-that') {
+      await page.setViewportSize({width:1600,height:900});
+      await page.goto(pathToFileURL(path.join(__dirname,'mac-display.html')).href);
+      await page.evaluate(()=>document.fonts.ready);
+      await page.screenshot({path:'media/apple-mac-does-that.jpg',quality:94});
+      await page.setViewportSize({width:1200,height:630});
+    }
     await page.goto(pathToFileURL(path.join(__dirname,'project-card.html')).href);
-    for (const project of window.PORTFOLIO_PROJECTS) {
+    for (const project of projects) {
       const {slug,title,client}=project;
       const info=window.EDITION[slug];
       const cover=window.COVER_CHOICES.find(item=>item.slug===slug);
-      await page.evaluate(async ({title,client,cover,note})=>{
-        const q = s=>document.querySelector(s);
-        q('section div').textContent=client;
-        q('h1').textContent=title;
-        q('figcaption').textContent=note;
-        q('img').src='../'+cover.image;
-        q('img').style.objectPosition=cover.position;
-        await q('img').decode();
-        await document.fonts.ready;
-        for (let size=82;size>=44;size-=2) {
-          q('h1').style.fontSize=size+'px';
-          if (q('h1').scrollWidth<=480 && q('h1').offsetHeight<=294) break;
-        }
-        if (q('h1').scrollWidth>480 || q('figure').getBoundingClientRect().bottom>608) throw Error('Card overflows for '+title);
-      },{title,client,cover,note:info.note});
+      await projectCard(page,{title,client,cover,note:info.note});
       await page.screenshot({path:`media/share/${slug}.jpg`,quality:90});
       fs.writeFileSync(`work/${slug}.html`,entry(project,info));
     }
-    console.log(window.PORTFOLIO_PROJECTS.length+' share links and cards prepared');
+    console.log(projects.length+' share links and cards prepared');
   } finally { await browser.close(); }
+}
+
+async function homeCard(page) {
+  await page.goto(pathToFileURL(path.join(__dirname,'share-card.html')).href);
+  await page.evaluate(async html=>{
+    const home = new DOMParser().parseFromString(html,'text/html');
+    const name = home.querySelector('.opening h1');
+    name.querySelector('.name-stop').before(document.createElement('br'), 'Shehade');
+    document.querySelector('.autograph').append(name, home.querySelector('.autograph .hand'));
+    await Promise.all(Array.from(document.images, image=>image.decode()));
+    await document.fonts.ready;
+  },fs.readFileSync('index.html','utf8'));
+  await page.screenshot({path:'media/share-card.jpg',quality:92});
+}
+
+async function projectCard(page,data) {
+  await page.evaluate(async ({title,client,cover,note})=>{
+    const q = s=>document.querySelector(s);
+    q('section div').textContent=client;
+    q('h1').textContent=title;
+    q('figcaption').textContent=note;
+    q('img').src='../'+cover.image;
+    q('img').style.objectPosition=cover.position;
+    await q('img').decode();
+    await document.fonts.ready;
+    for (let size=82;size>=44;size-=2) {
+      q('h1').style.fontSize=size+'px';
+      if (q('h1').scrollWidth<=480 && q('h1').offsetHeight<=294) break;
+    }
+    if (q('h1').scrollWidth>480 || q('figure').getBoundingClientRect().bottom>608) throw Error('Card overflows for '+title);
+  },data);
 }
 generate().catch(e=>{console.error(e);process.exitCode=1;});

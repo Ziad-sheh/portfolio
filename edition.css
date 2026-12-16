@@ -259,6 +259,12 @@ input[type=range]{accent-color:var(--blue);cursor:pointer;min-height:32px}
   .case-front .case-title-group .case-sidenote{font-size:25px}
   .case-front .case-title-group .share-tools{margin-top:8px}
   .case-front .share-tools button{font-size:13px}
+  .next-story strong{text-wrap:balance}
+}
+@media(max-width:360px){
+  .case-end .next-story{gap:12px}
+  .case-end .next-story img{width:26%}
+  .case-end .next-story strong{font-size:21px}
 }
 @media(max-width:600px){
   .about-section .portrait-print{width:84%;margin:0 auto}

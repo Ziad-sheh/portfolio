@@ -57,6 +57,11 @@ window.EDITION = {
       'Memory on screen': ['Hind Shoufani directed, edited and produced the documentary. Listen to how the two men describe a journey, then watch the old footage. A road, a boat or a building suddenly belongs to somebody’s memory.']
     }
   },
+  'apple-mac-does-that': {
+    note: 'The pitch starts before you touch a key.',
+    lead: 'In stores, our campaign ran as the screensaver on every Mac on display.',
+    part: 'I was lead copywriter on Mac Does That. I worked with the team on the English and Arabic pages for Apple UAE.'
+  },
   'apple-pay-riyadh': {
     note: 'Three beats to catch a train.',
     lead: 'A new way to pay on Riyadh’s metro and buses. The instructions had to be as quick as the tap.',

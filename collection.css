@@ -243,6 +243,7 @@ html:has(body.motion-paused){scroll-behavior:auto!important}
 .wall-print{position:relative;width:100%;margin:0;isolation:isolate}
 .wall-print .project-cover{isolation:isolate}
 .wall-print .key-frame{display:block}
+.index-client{display:none}
 .wall-print figcaption{position:relative;padding:20px 0 0}
 .credit{display:flex;align-items:center;gap:clamp(12px,1.25vw,22px);color:inherit}
 .credit .client{display:flex;align-items:center;max-width:20%;flex-shrink:0}
@@ -387,9 +388,10 @@ html:has(body.motion-paused){scroll-behavior:auto!important}
   [data-view="index"] .wall-print{gap:14px}
   [data-view="wall"] [data-campaign="apple-gaming"] .outdoor-line{font-size:min(6vw,34px)}
   [data-view="index"] .client{display:none}
+  [data-view="index"] .index-client{display:inline;font-weight:600;color:var(--blue)}
   [data-view="index"] .credit{justify-content:start}
   [data-view="index"] .credit h3{font-size:clamp(20px,5.7vw,28px)}
-  [data-view="index"] .print-role{font-size:12px}
+  [data-view="index"] .print-role{font-size:13px;text-wrap:pretty}
 }
 @media(max-width:405px){
   .work-section .section-top h2{font-size:12vw}

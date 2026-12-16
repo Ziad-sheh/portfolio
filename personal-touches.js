@@ -7,6 +7,7 @@ window.PERSONAL_TOUCHES = {
   'apple-switchers': {note:'real people. Memoji faces.', chapter:'First, a conversation.'},
   'apple-snaptacular': {note:'one word, a few twists', chapter:'Words, with a twist.'},
   'lr-journey-rediscovery': {note:'rewind a little...', chapter:'A little time travel.', frame:'media/moment-archive.jpg', frameCaption:'The archive, on screen.'},
+  'apple-mac-does-that': {chapter:'Before you touch a key.'},
   'apple-pay-riyadh': {note:'and you’re on your way', chapter:'Three steps. A whole city.'},
   'lvqr-stayhome': {note:'a little less bored', chapter:'Room to play.', frame:'media/moment-family.jpg', frameCaption:'From a quiet afternoon to a game.'},
   'apple-watch-saudi': {note:'a day in the life', chapter:'One day. Many little moments.'},

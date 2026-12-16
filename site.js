@@ -103,6 +103,7 @@ const WALL = {
   'apple-snaptacular':        ['billboard', 12, 2],
   'lr-journey-rediscovery':   ['archive', 7, -2],
   'apple-pay-riyadh':         ['print', 5, 3],
+  'apple-mac-does-that':      ['displays', 12],
   'lvqr-stayhome':            ['print', 5, -2],
   'apple-watch-saudi':        ['plate', 7],
   'apple-ipad-musical':       ['print', 5, 2.5],
@@ -149,13 +150,14 @@ function strip(index) {
 
 function renderGrid() {
   document.querySelectorAll('.project-cover video').forEach(pausePreview);
-  grid.innerHTML = `<div class="wall-grid">${choices.map((choice, index) => {
+  const filmBreaks = {'apple-switchers':0, 'apple-pay-riyadh':1, 'apple-watch-saudi':2};
+  grid.innerHTML = `<div class="wall-grid">${choices.map(choice => {
     const project = projects.get(choice.slug);
     const [layout,span,turn=0] = WALL[choice.slug];
     const line = window.PORTFOLIO_LINES.find(item=>item.slug===choice.slug);
     const image = choice.gridImage || choice.image;
     const clip = choice.gridClip || choice.clip;
-    const after = {2:0,5:1,7:2}[index];
+    const after = filmBreaks[choice.slug];
     return `<article class="project-card wall-card ${layout}" data-campaign="${choice.slug}" style="--span:${span};--turn:${turn}deg">
       <figure class="wall-print">
         <button type="button" class="project-cover" data-project="${choice.slug}" aria-label="Open ${escapeHtml(project.title)}" style="--cover-position:${choice.gridPosition || choice.position};--cover-scale:${choice.gridScale || 1};--cover-origin:${choice.gridOrigin || '50% 50%'}">
@@ -169,7 +171,7 @@ function renderGrid() {
           <div class="credit">
             <span class="client">${window.portfolioBrandMarkup(project.client)}</span>
             <div><h3><button type="button" data-project="${choice.slug}">${escapeHtml(project.title)}</button></h3>
-            <p class="print-role">${escapeHtml(project.role)}</p></div>
+            <p class="print-role"><span class="index-client">${escapeHtml(project.client)} · </span>${escapeHtml(project.role)}</p></div>
           </div>
           <p class="annotation hand">${escapeHtml(edition[project.slug].note)}</p>
         </figcaption>
@@ -291,9 +293,9 @@ function campaignMarkup(section) {
       <div class="film-language-heading"><span>Watch in</span><span class="film-market" data-current-market aria-live="polite">${escapeHtml(film.market)} · ${escapeHtml(film.treatment)}</span></div>
       <div class="film-language-options" role="group" aria-label="${escapeHtml(section.title)} film language">${section.variants.map((variant, index) => `<button type="button" data-film-version="${index}" aria-pressed="${index === 0}" aria-controls="film-${section.id}">${escapeHtml(variant.language)}</button>`).join('')}</div>
       <video id="film-${section.id}" class="hero-media" src="${escapeHtml(film.src)}" poster="${escapeHtml(film.poster)}" controls playsinline preload="none" aria-label="${escapeHtml(section.title + ' · ' + film.language)}">${captionTracks(film.src)}</video>
-      <p class="film-error" hidden>This film couldn’t load. <a href="${escapeHtml(film.source.href)}" target="_blank" rel="noopener noreferrer">Watch the official version</a>.</p>
+      <p class="film-error" hidden>This film couldn’t load. <a href="${escapeHtml(film.source.href)}" target="_blank" rel="noopener noreferrer">Open the official source</a>.</p>
     </div>
-    <details class="market-sources"><summary>Official market films</summary>${links(section.variants.map(variant => variant.source).concat(section.sources || []))}</details>
+    <details class="market-sources"><summary>Official campaign sources</summary>${links(section.variants.map(variant => variant.source).concat(section.sources || []))}</details>
     <div class="case-copy campaign-story"><h3>How it came together</h3><div>${section.paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</div></div>
   </section>`;
 }
@@ -330,10 +332,42 @@ function bindCampaignFilms(project) {
   }
 }
 
+function bilingualMarkup(section) {
+  const buttons = section.items.map(({topic}, i) =>
+    `<button type="button" data-pair="${i}" aria-pressed="${i === 0}" aria-controls="copy-pairs">${escapeHtml(topic)}</button>`).join('');
+  const pairs = section.items.map((pair, i) => `
+    <div class="copy-pair" ${i ? 'hidden' : ''}>
+      <p lang="en">${escapeHtml(pair.en)}${pair.answerEn ? `<strong>${escapeHtml(pair.answerEn)}</strong>` : ''}</p>
+      <p lang="ar" dir="rtl">${escapeHtml(pair.ar)}${pair.answerAr ? `<strong>${escapeHtml(pair.answerAr)}</strong>` : ''}</p>
+      <p class="pair-note">${escapeHtml(pair.note)}</p>
+    </div>`).join('');
+  return `<section class="case-section bilingual" aria-labelledby="copy-title">
+    <h3 id="copy-title">${escapeHtml(section.label)}</h3>
+    <div class="pair-picker" role="group" aria-label="Compare the English and Arabic copy">${buttons}</div>
+    <div id="copy-pairs" aria-live="polite" aria-atomic="true">${pairs}</div>
+    ${links(section.sources)}
+  </section>`;
+}
+
+function coverageItem(item) {
+  const context = item.scope || (!item.href && item.author ? item.platform : '');
+  return `<article class="coverage-item">
+    <div class="source-label">${escapeHtml(item.kind)}<br>${escapeHtml(item.author || item.platform)}
+      ${context ? `<p>${escapeHtml(context)}</p>` : ''}
+    </div>
+    <div>
+      ${item.quote ? `<p>“${escapeHtml(item.quote)}”</p>` : ''}
+      ${item.summary ? `<p>${escapeHtml(item.summary)}</p>` : ''}
+      ${item.href ? resourceLink(item.href, item.linkLabel || 'View source') : ''}
+    </div>
+  </article>`;
+}
+
 function renderSection(section) {
   const label = section.label || section.heading || '';
   const friendlyLabels = {'The project':'How it came together', 'My role':'My part in it', 'Credits':'The team', 'Conversation & coverage':'Out in the world'};
   const heading = `<h3>${escapeHtml(friendlyLabels[label] || label)}</h3>`;
+  if (section.type === 'bilingual') return bilingualMarkup(section);
   if (section.type === 'collection') return `<section class="case-section campaign-collection" aria-label="${escapeHtml(label)}"><div class="campaign-card-grid">${section.items.map(slug => {
     const project = projects.get(slug);
     const choice = allChoices.find(choice => choice.slug === slug);
@@ -347,7 +381,10 @@ function renderSection(section) {
   if (section.type === 'films') return `<section class="case-section case-films${section.layout === 'compact' ? ' case-films-compact' : ''}">${heading}<div class="film-grid ${section.items.length===1?'single':''}">${section.items.map(filmMarkup).join('')}</div></section>`;
   if (section.type === 'stills') return `<section class="case-section case-stills">${heading}<div class="still-grid">${section.items.map(item=>`<figure><img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || '')}" ${imageSize(item.src)} loading="lazy">${item.caption?`<figcaption>${escapeHtml(item.caption)}</figcaption>`:''}</figure>`).join('')}</div></section>`;
   if (section.type === 'credits') return `<section class="case-section case-credits">${heading}<ul>${section.items.map(item=>`<li><strong>${escapeHtml(item.role)}</strong>${escapeHtml(Array.isArray(item.names)?item.names.join(', '):item.names)}</li>`).join('')}</ul></section>`;
-  if (section.type === 'coverage') return `<section class="case-section case-coverage">${heading}${section.intro?`<p>${escapeHtml(section.intro)}</p>`:''}${section.items.map(item=>`<article class="coverage-item"><div class="source-label">${escapeHtml(item.kind || '')}<br>${escapeHtml(item.author || item.platform || '')}${item.scope?`<p>${escapeHtml(item.scope)}</p>`:''}</div><div>${item.quote?`<p>“${escapeHtml(item.quote)}”</p>`:''}<p>${escapeHtml(item.summary || '')}</p>${resourceLink(item.href, item.linkLabel || 'View source')}</div></article>`).join('')}</section>`;
+  if (section.type === 'coverage') return `<section class="case-section case-coverage">
+    ${heading}${section.intro ? `<p>${escapeHtml(section.intro)}</p>` : ''}
+    ${section.items.map(coverageItem).join('')}
+  </section>`;
   return '';
 }
 
@@ -410,6 +447,16 @@ function nextChoice(project) {
   return siblings[(index + 1) % siblings.length];
 }
 
+function returnLabel(project) {
+  if (project.parent) return projects.get(project.parent).title;
+  if (reviewDialog.open) return 'My background';
+  if (returnTarget?.id === 'reel-case') return 'Back to reel';
+  if (returnTarget?.dataset?.story) return 'Back to Ziad';
+  if (returnTarget?.closest?.('#listen')) return 'Back to the scene';
+  if (returnTarget?.closest?.('#prints')) return 'Back to photos';
+  return 'Back to work';
+}
+
 function caseMarkup(project, choice) {
   const heroFilm = choice.source.endsWith('.mp4') && !choice.crop ? choice.source : null;
   const heroMedia = heroFilm
@@ -443,8 +490,8 @@ function caseMarkup(project, choice) {
   const word = project.slug === 'apple-snaptacular' ? `<button type="button" class="word-button" aria-expanded="false" data-word>Take the word apart</button>
     <div hidden class="word-parts"><span lang="ar" dir="rtl">فوتو</span> photo <b>+</b> <span lang="ar" dir="rtl">خُرافي</span> fantastic</div>` : '';
   const lineBlock = line ? `<section class="case-section case-copy case-line"><h3>The line</h3><div><p class="case-line-text"${line.lang === 'ar' ? ' lang="ar" dir="rtl"' : ''}>${line.line.split('\n').map(escapeHtml).join('<br>')}</p>${word}<dl class="case-line-decode">${line.decode.map(([term, detail]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(detail)}</dd></div>`).join('')}</dl></div></section>` : '';
-  const backLabel = project.parent ? `Back to ${projects.get(project.parent).title} ↖` : 'Back to work ↖';
-  const nextLink = project.layout === 'collection' ? '<button type="button" data-next>Next project →</button>' : `<button class="next-story" type="button" data-next aria-label="Next project: ${escapeHtml(nextProject.title)}"><span><span class="hand">one more?</span><strong>${escapeHtml(nextProject.title)} ↗</strong></span><img src="${next.image}" alt="" ${imageSize(next.image)} loading="lazy" style="object-position:${next.position}"></button>`;
+  const backLabel = returnLabel(project) + ' ↖';
+  const nextLink = project.layout === 'collection' ? '<button type="button" data-next>Next project →</button>' : `<button class="next-story" type="button" data-next aria-label="Next project: ${escapeHtml(nextProject.title)}"><span><span class="hand">one more?</span><strong>${escapeHtml(nextProject.title)}&nbsp;↗</strong></span><img src="${next.image}" alt="" ${imageSize(next.image)} loading="lazy" style="object-position:${next.position}"></button>`;
   return `<div class="case-front"><header class="case-head"><div class="case-title-group"><p class="case-sidenote hand">${escapeHtml(touch.chapter)}</p><h2 id="case-title" tabindex="-1">${escapeHtml(project.title)}</h2>
     <div class="share-tools"><button class="copy-project" type="button">Copy project link</button>
     <button type="button" data-contact-open>Say hello ↗</button><input readonly hidden aria-label="Project link"></div>
@@ -481,9 +528,7 @@ async function openCase(slug, target, updateUrl = true) {
     const caseChoice = cinema?.caseCover(project, choice, target) || choice;
     document.querySelector('#case-content').innerHTML = caseMarkup(project, caseChoice);
     document.querySelector('#case-client').innerHTML = window.portfolioBrandMarkup(project.client);
-    const back = reviewDialog.open ? '← My background' : returnTarget?.id === 'reel-case' ? '← Back to reel' :
-      returnTarget?.dataset?.story ? '← Back to Ziad' : '← Back to work';
-    document.querySelector('#case-close').textContent = project.parent ? `← ${projects.get(project.parent).title}` : back;
+    document.querySelector('#case-close').textContent = '← ' + returnLabel(project);
     document.querySelector('#case-next').textContent = project.parent ? 'Next campaign →' : 'Next project →';
     currentProject = slug;
     if (!caseDialog.open) caseDialog.showModal();

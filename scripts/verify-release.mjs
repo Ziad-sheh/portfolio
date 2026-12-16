@@ -86,8 +86,8 @@ const projects = context.window.PORTFOLIO_PROJECTS;
 const choices = context.window.COVER_CHOICES;
 const touches = context.window.PERSONAL_TOUCHES;
 const homepageProjects = projects.filter(project => !project.parent);
-check(projects.length === 20, `Expected 17 existing cases, one collection and two child campaigns; found ${projects.length}`);
-check(homepageProjects.length === 18, 'Homepage must retain the 17 existing campaigns and one localisation collection');
+check(projects.length === 21, `Expected 18 standalone cases, one collection and two child campaigns; found ${projects.length}`);
+check(homepageProjects.length === 19, 'Homepage must include 18 campaigns and one localisation collection');
 check(choices.length === projects.length, `Expected ${projects.length} case covers; found ${choices.length}`);
 check(new Set(choices.map(choice => choice.slug)).size === projects.length, 'Case covers contain duplicate slugs');
 check(choices[1].slug === 'apple-across-markets', 'Regional leadership collection must sit in the top row, directly after Relax');
@@ -130,6 +130,8 @@ function editorialContent(value) {
 // September 18: Ziad authorised the regional leadership case and the connected
 // Health role correction. Freeze those edits while retaining all other stories.
 const authorisedEdits = new Map([
+  // 16 December. Keep the new campaign separate from the pre-existing editorial baseline.
+  ['apple-mac-does-that', 'dc2fe6fcd9bcf6ad8982975dcbeca3453fdaaec5acbb3042c0a10136e987c921'],
   ['apple-across-markets', '821b0c3eacb76e3048a3112693c46e6bf03cb69b7de37cfac1963bff49df5f29'],
   ['apple-iphone-launch-localisation', 'e65b6be49410adf69a5cd53a762cac59ed785c049235a72e3e11c1d109f50b1f'],
   ['apple-health-localisation', '789018f16d5b7e0b1a0761469f8d894eccba6c3d411196a9bf840841e006f58d'],
@@ -139,7 +141,7 @@ const unchanged = list => editorialContent(list.filter(project => !authorisedEdi
 check(JSON.stringify(unchanged(projects)) === JSON.stringify(unchanged(approvedContext.window.PORTFOLIO_PROJECTS)), 'Unrelated campaign stories, roles, credits or media differ from the approved editorial baseline');
 for (const [slug, digest] of authorisedEdits) {
   const project = projects.find(project => project.slug === slug);
-  check(project && createHash('sha256').update(JSON.stringify(editorialContent(project))).digest('hex') === digest, `Localisation editorial baseline differs: ${slug}`);
+  check(project && createHash('sha256').update(JSON.stringify(editorialContent(project))).digest('hex') === digest, `Campaign editorial baseline differs: ${slug}`);
 }
 const sourceLinks = [];
 function collectLinks(value) {
@@ -150,7 +152,7 @@ function collectLinks(value) {
   }
 }
 collectLinks(projects);
-check(sourceLinks.length >= 40, 'Existing campaign source coverage has been reduced');
+check(sourceLinks.length >= 63, 'Campaign source coverage has been reduced');
 check(sourceLinks.every(href => /^https:\/\//.test(href)), 'Campaign source links must use HTTPS');
 
 const localReferences = new Set();

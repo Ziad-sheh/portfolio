@@ -175,3 +175,9 @@ market attribution and failed-load recovery passed. Six existing/new cases passe
 alignment and overflow checks at 320, 390, 768 and 1440 pixels.
 
 The 50-second shorter launch execution is the official Apple UAE upload pRgWq85pGbw. It is labelled as a related launch film, not a cutdown of the main film, because it uses a distinct soundtrack and edit.
+
+## 16 December 2026 — Mac Does That and portfolio review
+
+Ziad confirmed his role as lead copywriter working with a team, his work on both UAE web pages and the campaign’s screensaver placement across the in-store display Macs. The [English page](https://www.apple.com/ae/mac/mac-does-that/) and [Arabic page](https://www.apple.com/ae-ar/mac/mac-does-that/) supply the examples shown in the portfolio. The illustration uses those headlines. The original retail loop and a photograph of the installation are still missing. The language notes are editorial observations.
+
+Checked the 56 distinct external campaign URLs in the previous version. The Matt Hopkins case URL redirected to the director’s homepage. The [production credits at shots](https://shots.net/news/view/96184-land-rover-land-of-the-land-rovers) now link directly to the film entry. The Travel Video Awards interview returned unreadable content in Chrome. Its attribution remains visible, and both original URLs remain in the September table above. The Drum showed human verification in Chrome, but the indexed article still matched. The iSpot and Gulf News articles opened in Chrome. The Motion archive and Chris Lema references now use their redirect destinations.
