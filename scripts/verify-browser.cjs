@@ -52,27 +52,15 @@ async function check(browser,width,height,reduce) {
   assert.equal(await q('.photo-caption').textContent(),'Me at work.');
   await activate('#turn-print');
   assert.equal(await q('.photo-caption').textContent(),'My work photo.');
-  for (const slug of ['apple-snaptacular','apple-ipad-musical','apple-mac-does-that']) {
+  const stories = ['apple-snaptacular','apple-ipad-musical','apple-relax-saudi'];
+  assert.deepEqual(await page.locator('#intro [data-story]').evaluateAll(links => links.map(a => a.hash)), stories.map(slug => '#project=' + slug));
+  for (const slug of stories) {
     await activate(`#intro [data-story="${slug}"]`);
     await visible(`#case-dialog[data-slug="${slug}"]`);
     assert.equal(await q('#case-close').textContent(),'← Back to Ziad');
     assert.equal(await q('[data-back]').textContent(),'Back to Ziad ↖');
-    if (slug === 'apple-mac-does-that') {
-      assert.match(await q('.my-part').textContent(), /lead copywriter.*team/);
-      assert.match(await q('.case-deck').textContent(), /screensaver/);
-      assert.deepEqual(await page.locator('.bilingual a').evaluateAll(links=>links.map(a=>a.href)),[
-        'https://www.apple.com/ae/mac/mac-does-that/',
-        'https://www.apple.com/ae-ar/mac/mac-does-that/'
-      ]);
-      for (const i of [1,2,0]) {
-        await activate(`[data-pair="${i}"]`);
-        assert.equal(await page.locator('.copy-pair:visible').count(),1);
-        assert.equal(await q('.pair-picker [aria-pressed=true]').getAttribute('data-pair'),String(i));
-        await visible('.copy-pair:visible [lang="ar"][dir="rtl"]');
-        assert.match(await q('.copy-pair:visible [lang="en"]').textContent(),[/does that/,/home/,/transfer/][i]);
-      }
-    }
-    await activate(slug === 'apple-mac-does-that' ? '[data-back]' : '#case-close');
+    if (slug === 'apple-relax-saudi') assert.match(await q('.case-hero video').getAttribute('src'), /apple-relax-favourite-son\.mp4$/);
+    await activate(slug === 'apple-relax-saudi' ? '[data-back]' : '#case-close');
     await closed('#case-dialog');
     assert.equal(await page.evaluate(()=>document.activeElement.dataset.story),slug);
   }
@@ -260,6 +248,19 @@ async function check(browser,width,height,reduce) {
   await closed('.film-break');
   await activate('[data-campaign="apple-mac-does-that"] h3 button');
   await visible('.bilingual');
+  assert.match(await q('.my-part').textContent(), /lead copywriter.*team/);
+  assert.match(await q('.case-deck').textContent(), /screensaver/);
+  assert.deepEqual(await page.locator('.bilingual a').evaluateAll(links=>links.map(a=>a.href)),[
+    'https://www.apple.com/ae/mac/mac-does-that/',
+    'https://www.apple.com/ae-ar/mac/mac-does-that/'
+  ]);
+  for (const i of [1,2,0]) {
+    await activate(`[data-pair="${i}"]`);
+    assert.equal(await page.locator('.copy-pair:visible').count(),1);
+    assert.equal(await q('.pair-picker [aria-pressed=true]').getAttribute('data-pair'),String(i));
+    await visible('.copy-pair:visible [lang="ar"][dir="rtl"]');
+    assert.match(await q('.copy-pair:visible [lang="en"]').textContent(),[/does that/,/home/,/transfer/][i]);
+  }
   await activate('.copy-project');
   assert.equal(await page.evaluate(()=>window.testLink),base+'work/apple-mac-does-that.html');
   await activate('#case-next');

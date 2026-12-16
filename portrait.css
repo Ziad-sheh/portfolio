@@ -29,8 +29,12 @@
 }
 .intro-bio p { line-height:1.35; text-wrap:balance; }
 .intro-bio p + p { margin-top:.55em; }
+.intro-bio strong { font-weight:600; }
 :is(.intro-bio,.career-story) a {
   color:inherit; display:inline; border:0; margin:0; padding:0;
+}
+.intro-bio a { text-decoration:none; }
+.intro-bio a span, .career-story a {
   text-decoration:underline; text-decoration-color:var(--pencil); text-underline-offset:.16em; text-decoration-thickness:.09em;
 }
 :is(.intro-bio,.career-story) a:hover { color:var(--red); }
