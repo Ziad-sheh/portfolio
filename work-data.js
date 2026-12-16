@@ -68,6 +68,57 @@ window.PORTFOLIO_PROJECTS = [
     ]
   },
   {
+    "slug": "apple-privacy",
+    "client": "Apple",
+    "title": "Privacy",
+    "poster": "media/apple-privacy.jpg",
+    "deck": "The English and Arabic Privacy pages on Apple’s UAE website.",
+    "role": "Copywriter",
+    "meta": [
+      {"label": "Market", "value": "UAE"},
+      {"label": "Languages", "value": "English · Arabic"}
+    ],
+    "primaryCaption": "The opening of Apple’s UAE Privacy page in English and Arabic.",
+    "sections": [
+      {
+        "type": "copy",
+        "label": "My role",
+        "paragraphs": ["I worked on the English and Arabic copy for Apple’s UAE Privacy page."]
+      },
+      {
+        "type": "bilingual",
+        "label": "Three lines from the page",
+        "items": [
+          {
+            "topic": "Apps",
+            "en": "Our apps mind their business. Not yours.",
+            "ar": "تطبيقاتنا تهتم بما يخصّها. لا بما يخصّك.",
+            "focus": ["their", "yours", "يخصّها", "يخصّك"],
+            "note": "In English, the joke is in “mind your own business.” In Arabic, the same verb comes back with a different ending. That’s all it takes to go from the apps to you."
+          },
+          {
+            "topic": "Maps",
+            "en": "Maps makes your location history, history.",
+            "ar": "تطبيق الخرائط لا يترك لمسارك أثراً.",
+            "focus": ["history", "أثراً"],
+            "note": "The first “history” is a record. The second means it’s gone. The Arabic takes you back to the road, where your route leaves no trace."
+          },
+          {
+            "topic": "Health",
+            "en": "Health keeps your records under wraps.",
+            "ar": "تطبيق صحتي يعالج بياناتك بعناية فائقة.",
+            "focus": ["wraps", "يعالج"],
+            "note": "In Arabic, the same verb can mean processing data or treating a patient. It’s a small detail that makes the line belong to Health."
+          }
+        ],
+        "sources": [
+          {"title": "Apple UAE in English", "href": "https://www.apple.com/ae/privacy/"},
+          {"title": "Apple UAE in Arabic", "href": "https://www.apple.com/ae-ar/privacy/"}
+        ]
+      }
+    ]
+  },
+  {
     "slug": "apple-switchers",
     "client": "Apple",
     "title": "Switchers",

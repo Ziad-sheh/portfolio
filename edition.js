@@ -62,6 +62,11 @@ window.EDITION = {
     lead: 'In stores, our campaign ran as the screensaver on every Mac on display.',
     part: 'I was lead copywriter on Mac Does That. I worked with the team on the English and Arabic pages for Apple UAE.'
   },
+  'apple-privacy': {
+    note: 'One verb can do two jobs.',
+    lead: 'The line about apps takes seven words in English. It lands the same joke in seven words in Arabic.',
+    part: 'I worked on the English and Arabic copy for Apple’s UAE Privacy page.'
+  },
   'apple-pay-riyadh': {
     note: 'Three beats to catch a train.',
     lead: 'A new way to pay on Riyadh’s metro and buses. The instructions had to be as quick as the tap.',

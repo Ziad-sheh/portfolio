@@ -36,7 +36,7 @@ async function check(browser,width,height,reduce) {
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.testLink=s}}));
   await page.goto(base);
   await page.evaluate(()=>document.fonts.ready);
-  assert.equal(await page.locator('[data-campaign]').count(),19);
+  assert.equal(await page.locator('[data-campaign]').count(),20);
   assert.equal(await page.locator('.film-break').count(),3);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
   console.log('Checking',width,reduce?'reduced motion':'normal motion');
@@ -255,13 +255,29 @@ async function check(browser,width,height,reduce) {
   console.log('Wall, word, diary, lowering and both panoramas passed');
   await page.goto(base+'#work');
   await activate('button[data-view="index"]');
-  assert.equal(await page.locator('[data-campaign] .project-cover:visible').count(),19);
-  assert.equal(await page.locator('.index-client:visible').count(),touch ? 19 : 0);
+  assert.equal(await page.locator('[data-campaign] .project-cover:visible').count(),20);
+  assert.equal(await page.locator('.index-client:visible').count(),touch ? 20 : 0);
   await closed('.film-break');
   await activate('[data-campaign="apple-mac-does-that"] h3 button');
   await visible('.bilingual');
   await activate('.copy-project');
   assert.equal(await page.evaluate(()=>window.testLink),base+'work/apple-mac-does-that.html');
+  await activate('#case-next');
+  await visible('#case-dialog[data-slug="apple-privacy"]');
+  assert.deepEqual(await page.locator('.bilingual a').evaluateAll(links=>links.map(a=>a.href)),[
+    'https://www.apple.com/ae/privacy/', 'https://www.apple.com/ae-ar/privacy/'
+  ]);
+  for (const lang of ['en','ar']) {
+    const text = await q(`.copy-pair:visible [lang="${lang}"]`).innerText();
+    assert.equal(text.trim().split(/\s+/).length,7);
+  }
+  for (const [i,word] of [[1,'أثراً'],[2,'يعالج'],[0,'يخصّها']]) {
+    await activate(`[data-pair="${i}"]`);
+    assert.equal(await q('.copy-pair:visible [dir="rtl"] mark').textContent(),word);
+    assert(await q('#case-dialog').evaluate(el=>el.scrollWidth<=innerWidth));
+  }
+  await activate('.copy-project');
+  assert.equal(await page.evaluate(()=>window.testLink),base+'work/apple-privacy.html');
   await activate('#case-close');
   await closed('#case-dialog');
   await activate('[data-campaign="apple-pay-riyadh"] h3 button');
@@ -272,7 +288,7 @@ async function check(browser,width,height,reduce) {
   await visible('.film-break');
   await page.goto(base+'#about');
   await visible('.career-story');
-  for (const slug of ['lr-journey-rediscovery','apple-across-markets','apple-relax-saudi']) {
+  for (const slug of ['lr-journey-rediscovery','apple-across-markets','apple-relax-saudi','apple-privacy']) {
     await activate(`#about [data-story="${slug}"]`);
     await visible(`#case-dialog[data-slug="${slug}"]`);
     await activate('#case-close');

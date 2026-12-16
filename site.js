@@ -103,7 +103,8 @@ const WALL = {
   'apple-snaptacular':        ['billboard', 12, 2],
   'lr-journey-rediscovery':   ['archive', 7, -2],
   'apple-pay-riyadh':         ['print', 5, 3],
-  'apple-mac-does-that':      ['displays', 12],
+  'apple-mac-does-that':      ['displays', 6, -1.5],
+  'apple-privacy':            ['displays', 6, 1.5],
   'lvqr-stayhome':            ['print', 5, -2],
   'apple-watch-saudi':        ['plate', 7],
   'apple-ipad-musical':       ['print', 5, 2.5],
@@ -332,13 +333,20 @@ function bindCampaignFilms(project) {
   }
 }
 
+function highlightedCopy(line, focus) {
+  if (!focus) return escapeHtml(line);
+  // Keep Arabic diacritics with their word and leave punctuation outside the mark.
+  return line.split(/([\s.,،!?؟]+)/u).map(word =>
+    focus.includes(word) ? `<mark>${escapeHtml(word)}</mark>` : escapeHtml(word)).join('');
+}
+
 function bilingualMarkup(section) {
   const buttons = section.items.map(({topic}, i) =>
     `<button type="button" data-pair="${i}" aria-pressed="${i === 0}" aria-controls="copy-pairs">${escapeHtml(topic)}</button>`).join('');
   const pairs = section.items.map((pair, i) => `
     <div class="copy-pair" ${i ? 'hidden' : ''}>
-      <p lang="en">${escapeHtml(pair.en)}${pair.answerEn ? `<strong>${escapeHtml(pair.answerEn)}</strong>` : ''}</p>
-      <p lang="ar" dir="rtl">${escapeHtml(pair.ar)}${pair.answerAr ? `<strong>${escapeHtml(pair.answerAr)}</strong>` : ''}</p>
+      <p lang="en"><span>${highlightedCopy(pair.en, pair.focus)}</span>${pair.answerEn ? `<strong>${escapeHtml(pair.answerEn)}</strong>` : ''}</p>
+      <p lang="ar" dir="rtl"><span>${highlightedCopy(pair.ar, pair.focus)}</span>${pair.answerAr ? `<strong>${escapeHtml(pair.answerAr)}</strong>` : ''}</p>
       <p class="pair-note">${escapeHtml(pair.note)}</p>
     </div>`).join('');
   return `<section class="case-section bilingual" aria-labelledby="copy-title">

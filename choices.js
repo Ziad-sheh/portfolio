@@ -62,6 +62,13 @@ window.COVER_CHOICES = [
     "alt": "An illustration of two display Macs with the English and Arabic campaign headlines side by side"
   },
   {
+    "slug": "apple-privacy",
+    "source": "media/apple-privacy.jpg",
+    "position": "50% 50%",
+    "image": "media/apple-privacy.jpg",
+    "alt": "The English and Arabic Privacy headlines side by side over the same photograph of a person holding an iPhone in front of their face"
+  },
+  {
     "slug": "lvqr-stayhome",
     "source": "assets/video/lvqr-stayhome.mp4",
     "note": "Something to do together.",
