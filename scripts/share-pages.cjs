@@ -36,7 +36,7 @@ function entry({slug,title,client,sections},note) {
   <script>location.replace('${target}');</script>
 </head>
 <body>
-  <h1>${full}</h1>
+  <h1>${full}</h1>${note.noteLang === 'ar' ? `\n  <p lang="ar" dir="rtl">${escape(note.note)}</p>` : ''}
   <p>${escape(note.lead)}</p>
   <p>${escape(note.part)}</p>${pages.map(source=>`\n  <p><a href="${escape(source.href)}">${escape(source.title)}</a></p>`).join('')}
   <p><a href="${target}">Open the project ↗</a></p>
@@ -68,7 +68,7 @@ async function generate(){
       const {slug,title,client}=project;
       const info=window.EDITION[slug];
       const cover=window.COVER_CHOICES.find(item=>item.slug===slug);
-      await projectCard(page,{title,client,cover,note:info.note});
+      await projectCard(page,{title,client,cover,note:info.note,noteLang:info.noteLang});
       await page.screenshot({path:`media/share/${slug}.jpg`,quality:90});
       fs.writeFileSync(`work/${slug}.html`,entry(project,info));
     }
@@ -90,11 +90,13 @@ async function homeCard(page) {
 }
 
 async function projectCard(page,data) {
-  await page.evaluate(async ({title,client,cover,note})=>{
+  await page.evaluate(async ({title,client,cover,note,noteLang})=>{
     const q = s=>document.querySelector(s);
     q('section div').textContent=client;
     q('h1').textContent=title;
     q('figcaption').textContent=note;
+    q('figcaption').lang=noteLang || 'en';
+    q('figcaption').dir=noteLang==='ar' ? 'rtl' : 'ltr';
     q('img').src='../'+cover.image;
     q('img').style.objectPosition=cover.position;
     await q('img').decode();

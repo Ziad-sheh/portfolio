@@ -63,8 +63,9 @@ window.EDITION = {
     part: 'I was lead copywriter on Mac Does That. I worked with the team on the English and Arabic pages for Apple UAE.'
   },
   'apple-privacy': {
-    note: 'One verb can do two jobs.',
-    lead: 'The line about apps takes seven words in English. It lands the same joke in seven words in Arabic.',
+    note: 'قلبا وقالبا',
+    noteLang: 'ar',
+    lead: 'In Arabic, “heart” and “form” are one letter apart. Put them together and you get “through and through.”',
     part: 'I worked on the English and Arabic copy for Apple’s UAE Privacy page.'
   },
   'apple-pay-riyadh': {

@@ -264,6 +264,10 @@ async function check(browser,width,height,reduce) {
   assert.equal(await page.evaluate(()=>window.testLink),base+'work/apple-mac-does-that.html');
   await activate('#case-next');
   await visible('#case-dialog[data-slug="apple-privacy"]');
+  const pick = q('.line-pick [lang="ar"][dir="rtl"]');
+  assert.equal(await pick.textContent(), 'قلبا وقالبا');
+  assert(await pick.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+  assert.equal(await q('[data-campaign="apple-privacy"] .annotation[dir="rtl"]').textContent(), await pick.textContent());
   assert.deepEqual(await page.locator('.bilingual a').evaluateAll(links=>links.map(a=>a.href)),[
     'https://www.apple.com/ae/privacy/', 'https://www.apple.com/ae-ar/privacy/'
   ]);

@@ -185,3 +185,5 @@ Checked the 56 distinct external campaign URLs in the previous version. The Matt
 ## 16 December 2026 — Apple UAE Privacy
 
 Ziad confirmed his contribution to both language versions. The case credits English and Arabic copywriting. The cover pairs browser captures of the [English](https://www.apple.com/ae/privacy/) and [Arabic](https://www.apple.com/ae-ar/privacy/) page openings. Each capture uses a 400 × 450 CSS pixel area of the mobile page at double resolution. The three examples match the Apps, Maps and Health lines on those pages. The colour highlights and reading notes belong to the portfolio.
+
+Ziad chose «قلبا وقالبا» as his featured line for Privacy. The introduction and Safari section of the Arabic page read «قولاً وفعلاً» when checked on 16 December. The featured line and its English reading are separate from the three bilingual excerpts.

@@ -155,6 +155,7 @@ function renderGrid() {
   grid.innerHTML = `<div class="wall-grid">${choices.map(choice => {
     const project = projects.get(choice.slug);
     const [layout,span,turn=0] = WALL[choice.slug];
+    const copy = edition[choice.slug];
     const line = window.PORTFOLIO_LINES.find(item=>item.slug===choice.slug);
     const image = choice.gridImage || choice.image;
     const clip = choice.gridClip || choice.clip;
@@ -174,7 +175,7 @@ function renderGrid() {
             <div><h3><button type="button" data-project="${choice.slug}">${escapeHtml(project.title)}</button></h3>
             <p class="print-role"><span class="index-client">${escapeHtml(project.client)} · </span>${escapeHtml(project.role)}</p></div>
           </div>
-          <p class="annotation hand">${escapeHtml(edition[project.slug].note)}</p>
+          <p class="annotation hand"${copy.noteLang === 'ar' ? ' lang="ar" dir="rtl"' : ''}>${escapeHtml(copy.note)}</p>
         </figcaption>
       </figure>
     </article>${after === undefined ? '' : strip(after)}`;
@@ -500,7 +501,11 @@ function caseMarkup(project, choice) {
   const lineBlock = line ? `<section class="case-section case-copy case-line"><h3>The line</h3><div><p class="case-line-text"${line.lang === 'ar' ? ' lang="ar" dir="rtl"' : ''}>${line.line.split('\n').map(escapeHtml).join('<br>')}</p>${word}<dl class="case-line-decode">${line.decode.map(([term, detail]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(detail)}</dd></div>`).join('')}</dl></div></section>` : '';
   const backLabel = returnLabel(project) + ' ↖';
   const nextLink = project.layout === 'collection' ? '<button type="button" data-next>Next project →</button>' : `<button class="next-story" type="button" data-next aria-label="Next project: ${escapeHtml(nextProject.title)}"><span><span class="hand">one more?</span><strong>${escapeHtml(nextProject.title)}&nbsp;↗</strong></span><img src="${next.image}" alt="" ${imageSize(next.image)} loading="lazy" style="object-position:${next.position}"></button>`;
-  return `<div class="case-front"><header class="case-head"><div class="case-title-group"><p class="case-sidenote hand">${escapeHtml(touch.chapter)}</p><h2 id="case-title" tabindex="-1">${escapeHtml(project.title)}</h2>
+  const heading = `<h2 id="case-title" tabindex="-1">${escapeHtml(project.title)}</h2>`;
+  const titleBlock = copy.noteLang === 'ar'
+    ? `${heading}<div class="line-pick"><span class="hand">${escapeHtml(touch.chapter)}</span><p lang="ar" dir="rtl">${escapeHtml(copy.note)}</p></div>`
+    : `<p class="case-sidenote hand">${escapeHtml(touch.chapter)}</p>${heading}`;
+  return `<div class="case-front"><header class="case-head"><div class="case-title-group">${titleBlock}
     <div class="share-tools"><button class="copy-project" type="button">Copy project link</button>
     <button type="button" data-contact-open>Say hello ↗</button><input readonly hidden aria-label="Project link"></div>
     </div><div class="case-overview"><p class="case-deck">${escapeHtml(choice.lead || copy.lead)}</p><p class="my-part">${escapeHtml(copy.part)}</p><div class="case-facts"><p class="case-role">My role<strong>${escapeHtml(project.role || '')}</strong></p>${(project.meta || []).map(meta=>`<p class="case-role">${escapeHtml(meta.label)}<strong>${escapeHtml(meta.value === 'EU · CEMEA · Wider EMEA' ? 'Europe, Middle East & Africa' : meta.value)}</strong></p>`).join('')}</div>${behindTheScenes[project.slug] && !isSwitchers ? '<button class="bts-jump" type="button" data-bts-jump>Behind the scenes ↓</button>' : ''}</div></header>${hero}</div>${lineBlock}${special}${extraPrimary}${story}<div class="case-end"><button type="button" data-back>${escapeHtml(backLabel)}</button>${nextLink}</div>`;
