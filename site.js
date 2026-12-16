@@ -149,6 +149,11 @@ function strip(index) {
     </div></aside>`;
 }
 
+function noteMarkup(copy) {
+  if (!copy.noteImage) return escapeHtml(copy.note);
+  return `<img src="${escapeHtml(copy.noteImage)}" alt="${escapeHtml(copy.note)}" ${imageSize(copy.noteImage)}>`;
+}
+
 function renderGrid() {
   document.querySelectorAll('.project-cover video').forEach(pausePreview);
   const filmBreaks = {'apple-switchers':0, 'apple-pay-riyadh':1, 'apple-watch-saudi':2};
@@ -175,7 +180,7 @@ function renderGrid() {
             <div><h3><button type="button" data-project="${choice.slug}">${escapeHtml(project.title)}</button></h3>
             <p class="print-role"><span class="index-client">${escapeHtml(project.client)} · </span>${escapeHtml(project.role)}</p></div>
           </div>
-          <p class="annotation hand"${copy.noteLang === 'ar' ? ' lang="ar" dir="rtl"' : ''}>${escapeHtml(copy.note)}</p>
+          <p class="annotation hand">${noteMarkup(copy)}</p>
         </figcaption>
       </figure>
     </article>${after === undefined ? '' : strip(after)}`;
@@ -502,8 +507,8 @@ function caseMarkup(project, choice) {
   const backLabel = returnLabel(project) + ' ↖';
   const nextLink = project.layout === 'collection' ? '<button type="button" data-next>Next project →</button>' : `<button class="next-story" type="button" data-next aria-label="Next project: ${escapeHtml(nextProject.title)}"><span><span class="hand">one more?</span><strong>${escapeHtml(nextProject.title)}&nbsp;↗</strong></span><img src="${next.image}" alt="" ${imageSize(next.image)} loading="lazy" style="object-position:${next.position}"></button>`;
   const heading = `<h2 id="case-title" tabindex="-1">${escapeHtml(project.title)}</h2>`;
-  const titleBlock = copy.noteLang === 'ar'
-    ? `${heading}<div class="line-pick"><span class="hand">${escapeHtml(touch.chapter)}</span><p lang="ar" dir="rtl">${escapeHtml(copy.note)}</p></div>`
+  const titleBlock = copy.noteImage
+    ? `${heading}<div class="line-pick"><span class="hand">${escapeHtml(touch.chapter)}</span>${noteMarkup(copy)}</div>`
     : `<p class="case-sidenote hand">${escapeHtml(touch.chapter)}</p>${heading}`;
   return `<div class="case-front"><header class="case-head"><div class="case-title-group">${titleBlock}
     <div class="share-tools"><button class="copy-project" type="button">Copy project link</button>

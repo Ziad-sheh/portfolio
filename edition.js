@@ -63,9 +63,9 @@ window.EDITION = {
     part: 'I was lead copywriter on Mac Does That. I worked with the team on the English and Arabic pages for Apple UAE.'
   },
   'apple-privacy': {
-    note: 'قلبا وقالبا',
-    noteLang: 'ar',
-    lead: 'In Arabic, “heart” and “form” are one letter apart. Put them together and you get “through and through.”',
+    note: 'The Safari headline on Apple UAE’s Arabic Privacy page.',
+    noteImage: 'media/apple-privacy-safari.png',
+    lead: 'The Arabic Safari headline ends with the same two words as the introduction.',
     part: 'I worked on the English and Arabic copy for Apple’s UAE Privacy page.'
   },
   'apple-pay-riyadh': {

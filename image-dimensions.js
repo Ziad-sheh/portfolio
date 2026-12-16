@@ -240,6 +240,10 @@ window.IMAGE_DIMENSIONS = {
     "width": 1600,
     "height": 900
   },
+  "media/apple-privacy-safari.png": {
+    "width": 2061,
+    "height": 588
+  },
   "media/lvqr-stayhome.jpg": {
     "width": 1400,
     "height": 788
